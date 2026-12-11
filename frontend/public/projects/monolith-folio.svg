@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <defs>
+    <linearGradient id="pbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16120c"/>
+      <stop offset="100%" stop-color="#07080c"/>
+    </linearGradient>
+    <radialGradient id="pglow" cx="72%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#e8c589" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#16120c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#pbg)"/>
+  <rect width="1200" height="750" fill="url(#pglow)"/>
+  
+        <rect x="120" y="135" width="280" height="480" rx="20" fill="#0b0d14" fill-opacity="0.82" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="430" y="135" width="650" height="280" rx="20" fill="#e8c589" fill-opacity="0.12" stroke="#e8c589" stroke-opacity="0.35"/>
+        <rect x="430" y="440" width="310" height="175" rx="18" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="770" y="440" width="310" height="175" rx="18" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="155" y="185" width="160" height="18" rx="9" fill="#e8c589" fill-opacity="0.8"/>
+        <rect x="155" y="228" width="200" height="12" rx="6" fill="#ffffff" fill-opacity="0.22"/>
+        <rect x="155" y="256" width="175" height="12" rx="6" fill="#ffffff" fill-opacity="0.15"/>
+        
+  <text x="120" y="690" fill="#ffffff" fill-opacity="0.82" font-family="sans-serif" font-size="22" font-weight="600" letter-spacing="3">PORTFOLIO // Monolith Folio</text>
+</svg>

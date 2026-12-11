@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#04060c"/>
+      <stop offset="50%" stop-color="#0a1120"/>
+      <stop offset="100%" stop-color="#05060a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#67d4e4" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#67d4e4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#67d4e4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="45%" stop-color="#67d4e4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#04060c" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.045 0"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <ellipse cx="1450" cy="340" rx="680" ry="420" fill="url(#glow1)" opacity="0.65"/><ellipse cx="420" cy="840" rx="620" ry="380" fill="url(#glow2)" opacity="0.55"/>
+  <path d="M-100 760 Q 480 620, 960 740 T 2020 680" stroke="#67d4e4" stroke-opacity="0.050" stroke-width="1.4" fill="none"/><path d="M-100 798 Q 480 644, 960 772 T 2020 708" stroke="#67d4e4" stroke-opacity="0.065" stroke-width="1.4" fill="none"/><path d="M-100 836 Q 480 668, 960 804 T 2020 736" stroke="#67d4e4" stroke-opacity="0.080" stroke-width="1.4" fill="none"/><path d="M-100 874 Q 480 692, 960 836 T 2020 764" stroke="#67d4e4" stroke-opacity="0.095" stroke-width="1.4" fill="none"/><path d="M-100 912 Q 480 716, 960 868 T 2020 792" stroke="#67d4e4" stroke-opacity="0.110" stroke-width="1.4" fill="none"/><path d="M-100 950 Q 480 740, 960 900 T 2020 820" stroke="#67d4e4" stroke-opacity="0.125" stroke-width="1.4" fill="none"/><path d="M-100 988 Q 480 764, 960 932 T 2020 848" stroke="#67d4e4" stroke-opacity="0.140" stroke-width="1.4" fill="none"/><path d="M-100 1026 Q 480 788, 960 964 T 2020 876" stroke="#67d4e4" stroke-opacity="0.155" stroke-width="1.4" fill="none"/>
+  <rect width="1920" height="1080" filter="url(#grain)" opacity="0.65"/>
+</svg>

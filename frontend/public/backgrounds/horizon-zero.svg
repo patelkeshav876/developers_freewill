@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09060a"/>
+      <stop offset="50%" stop-color="#19111b"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f4a261" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#f4a261" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#f4a261" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="45%" stop-color="#f4a261" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#09060a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.045 0"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <ellipse cx="960" cy="220" rx="840" ry="360" fill="url(#glow1)" opacity="0.6"/><ellipse cx="960" cy="880" rx="780" ry="320" fill="url(#glow2)" opacity="0.5"/>
+  <rect x="160" y="140" width="1600" height="800" rx="48" stroke="#f4a261" stroke-opacity="0.080" stroke-width="1.2" fill="none"/><rect x="250" y="188" width="1420" height="704" rx="60" stroke="#f4a261" stroke-opacity="0.072" stroke-width="1.2" fill="none"/><rect x="340" y="236" width="1240" height="608" rx="72" stroke="#f4a261" stroke-opacity="0.064" stroke-width="1.2" fill="none"/><rect x="430" y="284" width="1060" height="512" rx="84" stroke="#f4a261" stroke-opacity="0.056" stroke-width="1.2" fill="none"/><rect x="520" y="332" width="880" height="416" rx="96" stroke="#f4a261" stroke-opacity="0.048" stroke-width="1.2" fill="none"/><rect x="610" y="380" width="700" height="320" rx="108" stroke="#f4a261" stroke-opacity="0.040" stroke-width="1.2" fill="none"/>
+  <rect width="1920" height="1080" filter="url(#grain)" opacity="0.65"/>
+</svg>

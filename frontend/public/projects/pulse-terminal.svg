@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <defs>
+    <linearGradient id="pbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071816"/>
+      <stop offset="100%" stop-color="#070a0f"/>
+    </linearGradient>
+    <radialGradient id="pglow" cx="72%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#071816" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#pbg)"/>
+  <rect width="1200" height="750" fill="url(#pglow)"/>
+  
+        <rect x="110" y="130" width="980" height="490" rx="22" fill="#090b11" fill-opacity="0.78" stroke="#ffffff" stroke-opacity="0.12"/>
+        <circle cx="155" cy="168" r="7" fill="#ff5f57"/><circle cx="180" cy="168" r="7" fill="#febc2e"/><circle cx="205" cy="168" r="7" fill="#28c840"/>
+        <rect x="160" y="220" width="380" height="24" rx="12" fill="#5eead4" fill-opacity="0.65"/>
+        <rect x="160" y="268" width="520" height="14" rx="7" fill="#ffffff" fill-opacity="0.22"/>
+        <rect x="160" y="298" width="440" height="14" rx="7" fill="#ffffff" fill-opacity="0.14"/>
+        <rect x="160" y="360" width="270" height="190" rx="16" fill="#5eead4" fill-opacity="0.14" stroke="#5eead4" stroke-opacity="0.35"/>
+        <rect x="460" y="360" width="270" height="190" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.1"/>
+        <rect x="760" y="360" width="270" height="190" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.1"/>
+        
+  <text x="120" y="690" fill="#ffffff" fill-opacity="0.82" font-family="sans-serif" font-size="22" font-weight="600" letter-spacing="3">TOOLS // Pulse Terminal</text>
+</svg>

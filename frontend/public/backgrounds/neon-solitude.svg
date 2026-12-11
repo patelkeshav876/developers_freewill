@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#05080d"/>
+      <stop offset="50%" stop-color="#0b1922"/>
+      <stop offset="100%" stop-color="#050508"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#5eead4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="45%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#05080d" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.045 0"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <ellipse cx="1280" cy="280" rx="620" ry="380" fill="url(#glow1)" opacity="0.62"/><ellipse cx="640" cy="820" rx="760" ry="360" fill="url(#glow2)" opacity="0.55"/>
+  <path d="M-80 920 C 520 540, 1260 860, 2000 480" stroke="#5eead4" stroke-opacity="0.055" stroke-width="1.3" fill="none"/><path d="M-80 878 C 520 558, 1260 840, 2000 510" stroke="#5eead4" stroke-opacity="0.067" stroke-width="1.3" fill="none"/><path d="M-80 836 C 520 576, 1260 820, 2000 540" stroke="#5eead4" stroke-opacity="0.079" stroke-width="1.3" fill="none"/><path d="M-80 794 C 520 594, 1260 800, 2000 570" stroke="#5eead4" stroke-opacity="0.091" stroke-width="1.3" fill="none"/><path d="M-80 752 C 520 612, 1260 780, 2000 600" stroke="#5eead4" stroke-opacity="0.103" stroke-width="1.3" fill="none"/><path d="M-80 710 C 520 630, 1260 760, 2000 630" stroke="#5eead4" stroke-opacity="0.115" stroke-width="1.3" fill="none"/><path d="M-80 668 C 520 648, 1260 740, 2000 660" stroke="#5eead4" stroke-opacity="0.127" stroke-width="1.3" fill="none"/>
+  <rect width="1920" height="1080" filter="url(#grain)" opacity="0.65"/>
+</svg>
