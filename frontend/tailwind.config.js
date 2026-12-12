@@ -15,7 +15,8 @@ export default {
         auraviolet: '#9c7cff',
       },
       fontFamily: {
-        display: ['"Syne"', '"Space Grotesk"', 'system-ui', 'sans-serif'],
+        display: ['"Oswald"', '"Barlow Condensed"', 'system-ui', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
         sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },

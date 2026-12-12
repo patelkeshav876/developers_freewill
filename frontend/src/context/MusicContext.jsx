@@ -1,15 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { MUSIC_PLAYLISTS, MUSIC_TRACKS } from '../data/musicConfig';
+import { useSpotifySDK } from '../hooks/useSpotifySDK';
+import { useSpotifyEmbed } from '../hooks/useSpotifyEmbed';
 
 const MusicContext = createContext(null);
 
 const STORAGE_VOLUME_KEY = 'freewill_player_volume';
 const STORAGE_BG_KEY = 'freewill_background_mode';
+const STORAGE_INVERT_SCROLL_KEY = 'freewill_inverted_scroll';
 
 export const BACKGROUND_MODES = [
   { id: 'auto', label: 'Auto (Track Sync)' },
   { id: 'meadow-blush', label: 'Sunset Meadow 3D' },
   { id: 'floating-meadow', label: 'Floating Glade 3D' },
+  { id: 'glyph-meadow', label: 'Glyph Meadow' },
   { id: 'artwork', label: 'HD Artwork' },
 ];
 
@@ -19,11 +23,16 @@ export function MusicProvider({ children }) {
   const [activePlaylistId, setActivePlaylistId] = useState('all');
   const [currentTrackId, setCurrentTrackId] = useState(MUSIC_TRACKS[0]?.id || null);
 
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isBuffering, setIsBuffering] = useState(false);
-  const [audioError, setAudioError] = useState(null);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  // Playback engine: 'local' | 'spotify-sdk' | 'spotify-embed'
+  const [sourceMode, setSourceMode] = useState('local');
+  const sourceModeRef = useRef('local');
+  sourceModeRef.current = sourceMode;
+
+  const [localIsPlaying, setLocalIsPlaying] = useState(false);
+  const [localIsBuffering, setLocalIsBuffering] = useState(false);
+  const [localAudioError, setLocalAudioError] = useState(null);
+  const [localCurrentTime, setLocalCurrentTime] = useState(0);
+  const [localDuration, setLocalDuration] = useState(0);
 
   const [volume, setVolume] = useState(() => {
     const saved = localStorage.getItem(STORAGE_VOLUME_KEY);
@@ -31,23 +40,116 @@ export function MusicProvider({ children }) {
     return Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : 0.78;
   });
   const [isMuted, setIsMuted] = useState(false);
-  const [isShuffle, setIsShuffle] = useState(false);
-  const [repeatMode, setRepeatMode] = useState('all'); // 'off' | 'all' | 'one'
+  const [localShuffle, setLocalShuffle] = useState(false);
+  const [localRepeatMode, setLocalRepeatMode] = useState('all'); // 'off' | 'all' | 'one'
   const [zenMode, setZenMode] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
   const [backgroundMode, setBackgroundModeState] = useState(() => {
     return localStorage.getItem(STORAGE_BG_KEY) || 'auto';
   });
-
-  const setBackgroundMode = useCallback((mode) => {
-    setBackgroundModeState(mode);
-    localStorage.setItem(STORAGE_BG_KEY, mode);
-  }, []);
+  const [invertedScroll, setInvertedScroll] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_INVERT_SCROLL_KEY);
+    return saved === null ? true : saved === 'true';
+  });
 
   const audioRef = useRef(null);
   const audioCtxRef = useRef(null);
   const analyserRef = useRef(null);
   const sourceConnectedRef = useRef(false);
   const blobUrlsRef = useRef([]);
+  const suppressWakeUntilRef = useRef(0);
+  const wasPlayingRef = useRef(false);
+
+  const enterZenMode = useCallback(() => {
+    suppressWakeUntilRef.current = Date.now() + 400;
+    setQueueOpen(false);
+    setZenMode(true);
+  }, []);
+
+  const toggleZenMode = useCallback(() => {
+    setZenMode((prev) => {
+      if (prev) return false;
+      suppressWakeUntilRef.current = Date.now() + 400;
+      setQueueOpen(false);
+      return true;
+    });
+  }, []);
+
+  if (!audioRef.current && typeof window !== 'undefined') {
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.crossOrigin = 'anonymous';
+    audioRef.current = audio;
+  }
+
+  const pauseLocalAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio && !audio.paused) {
+      audio.pause();
+    }
+    setLocalIsPlaying(false);
+  }, []);
+
+  // Keep refs so cross-engine mutual pause stays circular-dependency free
+  const pauseSdkRef = useRef(() => {});
+  const pauseEmbedRef = useRef(() => {});
+
+  const spotifySdk = useSpotifySDK({
+    initialVolume: isMuted ? 0 : volume,
+    onBecameActive: () => {
+      pauseLocalAudio();
+      pauseEmbedRef.current();
+      setSourceMode('spotify-sdk');
+    },
+    onAuthComplete: () => {
+      pauseLocalAudio();
+      pauseEmbedRef.current();
+      setSourceMode('spotify-sdk');
+    },
+  });
+
+  const spotifyEmbed = useSpotifyEmbed({
+    active: sourceMode === 'spotify-embed',
+    onBecameActive: () => {
+      pauseLocalAudio();
+      pauseSdkRef.current();
+      setSourceMode('spotify-embed');
+    },
+  });
+
+  pauseSdkRef.current = spotifySdk.pause;
+  pauseEmbedRef.current = spotifyEmbed.pauseEmbed;
+
+  const switchSourceMode = useCallback(
+    (nextMode) => {
+      if (nextMode === sourceModeRef.current) return;
+      if (nextMode === 'local') {
+        spotifySdk.pause();
+        spotifyEmbed.pauseEmbed();
+      } else if (nextMode === 'spotify-sdk') {
+        pauseLocalAudio();
+        spotifyEmbed.pauseEmbed();
+      } else if (nextMode === 'spotify-embed') {
+        pauseLocalAudio();
+        spotifySdk.pause();
+      }
+      setSourceMode(nextMode);
+    },
+    [pauseLocalAudio, spotifySdk, spotifyEmbed]
+  );
+
+  const setBackgroundMode = useCallback((mode) => {
+    setBackgroundModeState(mode);
+    localStorage.setItem(STORAGE_BG_KEY, mode);
+  }, []);
+
+  const toggleInvertedScroll = useCallback(() => {
+    setInvertedScroll((prev) => {
+      const next = !prev;
+      localStorage.setItem(STORAGE_INVERT_SCROLL_KEY, String(next));
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -67,14 +169,7 @@ export function MusicProvider({ children }) {
     return idx >= 0 ? idx : 0;
   }, [filteredTracks, currentTrackId]);
 
-  const currentTrack = filteredTracks[currentTrackIndex] || tracks[0];
-
-  if (!audioRef.current && typeof window !== 'undefined') {
-    const audio = new Audio();
-    audio.preload = 'metadata';
-    audio.crossOrigin = 'anonymous';
-    audioRef.current = audio;
-  }
+  const localCurrentTrack = filteredTracks[currentTrackIndex] || tracks[0];
 
   const initAnalyser = useCallback(() => {
     const audio = audioRef.current;
@@ -105,44 +200,49 @@ export function MusicProvider({ children }) {
     }
   }, []);
 
+  // Load selected local track into HTML5 Audio element
   useEffect(() => {
+    if (sourceMode !== 'local') return;
     const audio = audioRef.current;
-    if (!audio || !currentTrack) return;
+    if (!audio || !localCurrentTrack?.audioSrc) return;
 
-    const targetSrc = new URL(currentTrack.audioSrc, window.location.origin).href;
+    const targetSrc = new URL(localCurrentTrack.audioSrc, window.location.origin).href;
     if (audio.src !== targetSrc) {
-      setAudioError(null);
-      setCurrentTime(0);
-      setDuration(0);
-      audio.src = currentTrack.audioSrc;
+      setLocalAudioError(null);
+      setLocalCurrentTime(0);
+      setLocalDuration(0);
+      audio.src = localCurrentTrack.audioSrc;
       audio.load();
-      if (isPlaying) {
-        setIsBuffering(true);
+      if (localIsPlaying) {
+        setLocalIsBuffering(true);
         audio
           .play()
           .then(() => {
-            setIsBuffering(false);
+            setLocalIsBuffering(false);
           })
           .catch(() => {
-            setIsBuffering(false);
-            setIsPlaying(false);
+            setLocalIsBuffering(false);
+            setLocalIsPlaying(false);
           });
       }
     }
-  }, [currentTrack, isPlaying]);
+  }, [sourceMode, localCurrentTrack, localIsPlaying]);
 
+  // Keep both HTML5 Audio and Spotify SDK volume synchronized
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = isMuted ? 0 : volume;
+    const effective = isMuted ? 0 : volume;
+    if (audioRef.current) {
+      audioRef.current.volume = effective;
+    }
+    spotifySdk.setVolume(effective);
     localStorage.setItem(STORAGE_VOLUME_KEY, String(volume));
-  }, [volume, isMuted]);
+  }, [volume, isMuted, spotifySdk.setVolume]);
 
   const handleTrackEnd = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (repeatMode === 'one') {
+    if (localRepeatMode === 'one') {
       audio.currentTime = 0;
       audio.play().catch(() => {});
       return;
@@ -150,45 +250,45 @@ export function MusicProvider({ children }) {
 
     if (filteredTracks.length === 0) return;
 
-    if (isShuffle && filteredTracks.length > 1) {
+    if (localShuffle && filteredTracks.length > 1) {
       let nextIdx = currentTrackIndex;
       while (nextIdx === currentTrackIndex) {
         nextIdx = Math.floor(Math.random() * filteredTracks.length);
       }
       setCurrentTrackId(filteredTracks[nextIdx].id);
-      setIsPlaying(true);
+      setLocalIsPlaying(true);
       return;
     }
 
     const isLast = currentTrackIndex >= filteredTracks.length - 1;
-    if (isLast && repeatMode === 'off') {
-      setIsPlaying(false);
-      setCurrentTime(0);
+    if (isLast && localRepeatMode === 'off') {
+      setLocalIsPlaying(false);
+      setLocalCurrentTime(0);
       return;
     }
 
     const nextIdx = (currentTrackIndex + 1) % filteredTracks.length;
     setCurrentTrackId(filteredTracks[nextIdx].id);
-    setIsPlaying(true);
-  }, [repeatMode, filteredTracks, isShuffle, currentTrackIndex]);
+    setLocalIsPlaying(true);
+  }, [localRepeatMode, filteredTracks, localShuffle, currentTrackIndex]);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const onTimeUpdate = () => setCurrentTime(audio.currentTime || 0);
-    const onLoadedMetadata = () => setDuration(audio.duration || 0);
-    const onWaiting = () => setIsBuffering(true);
-    const onCanPlay = () => setIsBuffering(false);
+    const onTimeUpdate = () => setLocalCurrentTime(audio.currentTime || 0);
+    const onLoadedMetadata = () => setLocalDuration(audio.duration || 0);
+    const onWaiting = () => setLocalIsBuffering(true);
+    const onCanPlay = () => setLocalIsBuffering(false);
     const onPlaying = () => {
-      setIsBuffering(false);
-      setIsPlaying(true);
+      setLocalIsBuffering(false);
+      setLocalIsPlaying(true);
     };
-    const onPause = () => setIsPlaying(false);
+    const onPause = () => setLocalIsPlaying(false);
     const onError = () => {
-      setIsBuffering(false);
-      setIsPlaying(false);
-      setAudioError('Unable to load audio file. Check musicConfig.js path.');
+      setLocalIsBuffering(false);
+      setLocalIsPlaying(false);
+      setLocalAudioError('Unable to load audio file. Check musicConfig.js path.');
     };
 
     audio.addEventListener('timeupdate', onTimeUpdate);
@@ -213,8 +313,17 @@ export function MusicProvider({ children }) {
   }, [handleTrackEnd]);
 
   const togglePlay = useCallback(async () => {
+    if (sourceModeRef.current === 'spotify-sdk') {
+      await spotifySdk.togglePlay();
+      return;
+    }
+    if (sourceModeRef.current === 'spotify-embed') {
+      spotifyEmbed.toggleEmbedPlay();
+      return;
+    }
+
     const audio = audioRef.current;
-    if (!audio || !currentTrack) return;
+    if (!audio || !localCurrentTrack) return;
 
     initAnalyser();
     if (audioCtxRef.current?.state === 'suspended') {
@@ -222,62 +331,82 @@ export function MusicProvider({ children }) {
     }
 
     if (audio.paused) {
-      setAudioError(null);
-      setIsBuffering(true);
+      spotifySdk.pause();
+      spotifyEmbed.pauseEmbed();
+      setLocalAudioError(null);
+      setLocalIsBuffering(true);
+      suppressWakeUntilRef.current = Date.now() + 400;
       try {
         await audio.play();
-        setIsPlaying(true);
+        setLocalIsPlaying(true);
       } catch {
-        setAudioError('Click play to start audio playback in this browser.');
-        setIsPlaying(false);
+        setLocalAudioError('Click play to start audio playback in this browser.');
+        setLocalIsPlaying(false);
       } finally {
-        setIsBuffering(false);
+        setLocalIsBuffering(false);
       }
     } else {
       audio.pause();
-      setIsPlaying(false);
+      setLocalIsPlaying(false);
     }
-  }, [currentTrack, initAnalyser]);
+  }, [localCurrentTrack, initAnalyser, spotifySdk, spotifyEmbed]);
 
   const playTrack = useCallback(
     async (trackId) => {
+      spotifySdk.pause();
+      spotifyEmbed.pauseEmbed();
+      setSourceMode('local');
       initAnalyser();
       if (audioCtxRef.current?.state === 'suspended') {
         await audioCtxRef.current.resume().catch(() => {});
       }
 
-      if (trackId === currentTrack?.id) {
+      if (sourceModeRef.current === 'local' && trackId === localCurrentTrack?.id) {
         await togglePlay();
         return;
       }
 
       setCurrentTrackId(trackId);
-      setIsPlaying(true);
+      setLocalIsPlaying(true);
+      enterZenMode();
       const audio = audioRef.current;
       const target = tracks.find((t) => t.id === trackId);
       if (audio && target) {
-        setAudioError(null);
-        setIsBuffering(true);
+        setLocalAudioError(null);
+        setLocalIsBuffering(true);
         audio.src = target.audioSrc;
         audio.load();
         audio
           .play()
           .then(() => {
-            setIsPlaying(true);
-            setIsBuffering(false);
+            setLocalIsPlaying(true);
+            setLocalIsBuffering(false);
           })
           .catch(() => {
-            setIsBuffering(false);
+            setLocalIsPlaying(false);
+            setLocalIsBuffering(false);
           });
       }
     },
-    [currentTrack, tracks, togglePlay, initAnalyser]
+    [localCurrentTrack, tracks, togglePlay, initAnalyser, spotifySdk, spotifyEmbed, enterZenMode]
   );
 
   const nextTrack = useCallback(() => {
+    if (sourceModeRef.current === 'spotify-sdk') {
+      spotifySdk.nextTrack();
+      return;
+    }
+    if (sourceModeRef.current === 'spotify-embed') {
+      const list = spotifyEmbed.allEmbeds;
+      const idx = list.findIndex((p) => p.uri === spotifyEmbed.activeEmbed?.uri);
+      const next = list[(idx + 1 + list.length) % list.length];
+      if (next) spotifyEmbed.selectEmbed(next);
+      return;
+    }
+
     if (filteredTracks.length === 0) return;
     initAnalyser();
-    if (isShuffle && filteredTracks.length > 1) {
+    if (localShuffle && filteredTracks.length > 1) {
       let nextIdx = currentTrackIndex;
       while (nextIdx === currentTrackIndex) {
         nextIdx = Math.floor(Math.random() * filteredTracks.length);
@@ -287,27 +416,52 @@ export function MusicProvider({ children }) {
     }
     const nextIdx = (currentTrackIndex + 1) % filteredTracks.length;
     playTrack(filteredTracks[nextIdx].id);
-  }, [filteredTracks, isShuffle, currentTrackIndex, playTrack, initAnalyser]);
+  }, [filteredTracks, localShuffle, currentTrackIndex, playTrack, initAnalyser, spotifySdk, spotifyEmbed]);
 
   const prevTrack = useCallback(() => {
+    if (sourceModeRef.current === 'spotify-sdk') {
+      spotifySdk.prevTrack();
+      return;
+    }
+    if (sourceModeRef.current === 'spotify-embed') {
+      const list = spotifyEmbed.allEmbeds;
+      const idx = list.findIndex((p) => p.uri === spotifyEmbed.activeEmbed?.uri);
+      const prev = list[(idx - 1 + list.length) % list.length];
+      if (prev) spotifyEmbed.selectEmbed(prev);
+      return;
+    }
+
     const audio = audioRef.current;
     if (audio && audio.currentTime > 3) {
       audio.currentTime = 0;
-      setCurrentTime(0);
+      setLocalCurrentTime(0);
       return;
     }
     if (filteredTracks.length === 0) return;
     const prevIdx = (currentTrackIndex - 1 + filteredTracks.length) % filteredTracks.length;
     playTrack(filteredTracks[prevIdx].id);
-  }, [filteredTracks, currentTrackIndex, playTrack]);
+  }, [filteredTracks, currentTrackIndex, playTrack, spotifySdk, spotifyEmbed]);
 
-  const seekTo = useCallback((seconds) => {
-    const audio = audioRef.current;
-    if (!audio || !Number.isFinite(seconds)) return;
-    const clamped = Math.max(0, Math.min(seconds, audio.duration || 0));
-    audio.currentTime = clamped;
-    setCurrentTime(clamped);
-  }, []);
+  const seekTo = useCallback(
+    (seconds) => {
+      if (!Number.isFinite(seconds)) return;
+      if (sourceModeRef.current === 'spotify-sdk') {
+        spotifySdk.seekTo(seconds);
+        return;
+      }
+      if (sourceModeRef.current === 'spotify-embed') {
+        spotifyEmbed.seekEmbed(seconds);
+        return;
+      }
+
+      const audio = audioRef.current;
+      if (!audio) return;
+      const clamped = Math.max(0, Math.min(seconds, audio.duration || 0));
+      audio.currentTime = clamped;
+      setLocalCurrentTime(clamped);
+    },
+    [spotifySdk, spotifyEmbed]
+  );
 
   const setVolumeLevel = useCallback(
     (val) => {
@@ -325,16 +479,24 @@ export function MusicProvider({ children }) {
   }, []);
 
   const toggleShuffle = useCallback(() => {
-    setIsShuffle((prev) => !prev);
-  }, []);
+    if (sourceModeRef.current === 'spotify-sdk') {
+      spotifySdk.toggleShuffle();
+      return;
+    }
+    setLocalShuffle((prev) => !prev);
+  }, [spotifySdk]);
 
   const cycleRepeat = useCallback(() => {
-    setRepeatMode((prev) => {
+    if (sourceModeRef.current === 'spotify-sdk') {
+      spotifySdk.cycleRepeat();
+      return;
+    }
+    setLocalRepeatMode((prev) => {
       if (prev === 'off') return 'all';
       if (prev === 'all') return 'one';
       return 'off';
     });
-  }, []);
+  }, [spotifySdk]);
 
   const selectPlaylist = useCallback(
     (playlistId) => {
@@ -384,6 +546,9 @@ export function MusicProvider({ children }) {
         };
       });
 
+      spotifySdk.pause();
+      spotifyEmbed.pauseEmbed();
+      setSourceMode('local');
       setTracks((prev) => [...imported, ...prev]);
       setActivePlaylistId('all');
 
@@ -391,19 +556,22 @@ export function MusicProvider({ children }) {
       if (first) {
         initAnalyser();
         setCurrentTrackId(first.id);
-        setIsPlaying(true);
+        setLocalIsPlaying(true);
+        enterZenMode();
         const audio = audioRef.current;
         if (audio) {
-          setAudioError(null);
+          setLocalAudioError(null);
           audio.src = first.audioSrc;
           audio.load();
-          audio.play().catch(() => {});
+          audio.play().catch(() => {
+            setLocalIsPlaying(false);
+          });
         }
       }
 
       return imported.length;
     },
-    [initAnalyser]
+    [initAnalyser, spotifySdk, spotifyEmbed, enterZenMode]
   );
 
   const removeCustomTrack = useCallback(
@@ -423,7 +591,119 @@ export function MusicProvider({ children }) {
     [currentTrackId]
   );
 
+  // Unified display values synchronized to active playback source
+  const currentTrack = useMemo(() => {
+    if (sourceMode === 'spotify-sdk') {
+      if (spotifySdk.sdkCurrentTrack) {
+        return {
+          ...localCurrentTrack,
+          ...spotifySdk.sdkCurrentTrack,
+          scene: localCurrentTrack?.scene || 'meadow-blush',
+          backgroundImage: localCurrentTrack?.backgroundImage,
+        };
+      }
+      if (spotifySdk.selectedPlaylist) {
+        return {
+          ...localCurrentTrack,
+          id: spotifySdk.selectedPlaylist.id,
+          title: spotifySdk.selectedPlaylist.name,
+          artist: spotifySdk.selectedPlaylist.owner || 'Spotify Playlist',
+          album: 'Spotify Connect Deck',
+          coverImage: spotifySdk.selectedPlaylist.image || localCurrentTrack?.coverImage,
+          mood: spotifySdk.sdkReady ? 'Spotify SDK Ready' : 'Connecting Device',
+          accentColor: '#1ed760',
+        };
+      }
+    }
+
+    if (sourceMode === 'spotify-embed') {
+      return {
+        ...localCurrentTrack,
+        id: spotifyEmbed.activeEmbed?.id || 'spotify-embed',
+        title: spotifyEmbed.activeEmbed?.name || 'Spotify Embed Session',
+        artist: 'Spotify Playlist Player',
+        album: spotifyEmbed.activeEmbed?.mood || 'Public Embed',
+        mood: 'Spotify Embed',
+        accentColor: '#1ed760',
+      };
+    }
+
+    return localCurrentTrack;
+  }, [sourceMode, localCurrentTrack, spotifySdk.sdkCurrentTrack, spotifySdk.selectedPlaylist, spotifySdk.sdkReady, spotifyEmbed.activeEmbed]);
+
+  const isPlaying =
+    sourceMode === 'spotify-sdk'
+      ? spotifySdk.sdkPlaying
+      : sourceMode === 'spotify-embed'
+        ? spotifyEmbed.embedPlaying
+        : localIsPlaying;
+
+  const isBuffering =
+    sourceMode === 'spotify-sdk'
+      ? spotifySdk.sdkBuffering || spotifySdk.connecting
+      : sourceMode === 'spotify-embed'
+        ? spotifyEmbed.embedBuffering
+        : localIsBuffering;
+
+  const currentTime =
+    sourceMode === 'spotify-sdk'
+      ? spotifySdk.sdkPosition
+      : sourceMode === 'spotify-embed'
+        ? spotifyEmbed.embedPosition
+        : localCurrentTime;
+
+  const duration =
+    sourceMode === 'spotify-sdk'
+      ? spotifySdk.sdkDuration
+      : sourceMode === 'spotify-embed'
+        ? spotifyEmbed.embedDuration
+        : localDuration;
+
+  const audioError =
+    sourceMode === 'spotify-sdk'
+      ? spotifySdk.sdkError
+      : sourceMode === 'spotify-embed'
+        ? spotifyEmbed.embedError
+        : localAudioError;
+
+  const isShuffle = sourceMode === 'spotify-sdk' ? spotifySdk.sdkShuffle : localShuffle;
+  const repeatMode = sourceMode === 'spotify-sdk' ? spotifySdk.sdkRepeatMode : localRepeatMode;
+
+  // Auto-hide all UI components whenever a song starts playing
+  useEffect(() => {
+    const prev = wasPlayingRef.current;
+    wasPlayingRef.current = isPlaying;
+    if (!prev && isPlaying) {
+      enterZenMode();
+    }
+  }, [isPlaying, enterZenMode]);
+
+  // Keep UI hidden until the user touches, clicks, or presses a key on the screen
+  useEffect(() => {
+    if (!zenMode) return undefined;
+
+    const handleWake = (event) => {
+      if (Date.now() < suppressWakeUntilRef.current) return;
+      if (event.type === 'keydown' && event.key?.toLowerCase() === 'z') return;
+      setZenMode(false);
+    };
+
+    window.addEventListener('pointerdown', handleWake, { capture: true, passive: true });
+    window.addEventListener('touchstart', handleWake, { capture: true, passive: true });
+    window.addEventListener('keydown', handleWake, { capture: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleWake, { capture: true });
+      window.removeEventListener('touchstart', handleWake, { capture: true });
+      window.removeEventListener('keydown', handleWake, { capture: true });
+    };
+  }, [zenMode]);
+
   const value = {
+    sourceMode,
+    switchSourceMode,
+    spotifySdk,
+    spotifyEmbed,
     tracks,
     playlists,
     filteredTracks,
@@ -440,8 +720,10 @@ export function MusicProvider({ children }) {
     isShuffle,
     repeatMode,
     zenMode,
+    queueOpen,
     backgroundMode,
-    analyserRef,
+    invertedScroll,
+    analyserRef: sourceMode === 'local' ? analyserRef : { current: null },
     togglePlay,
     playTrack,
     nextTrack,
@@ -453,7 +735,11 @@ export function MusicProvider({ children }) {
     cycleRepeat,
     selectPlaylist,
     setZenMode,
+    enterZenMode,
+    toggleZenMode,
+    setQueueOpen,
     setBackgroundMode,
+    toggleInvertedScroll,
     addLocalTracks,
     removeCustomTrack,
   };

@@ -10,7 +10,7 @@ import ProjectDetailModal from '../components/community/ProjectDetailModal';
 export default function ProfilePage() {
   const { username } = useParams();
   const { user: authUser, updateProfile } = useAuth();
-  const { getDeveloperByUsername, toggleLike, projects: allProjects, fetchDevelopers } =
+  const { getDeveloperByUsername, toggleLike, deleteProject, projects: allProjects, fetchDevelopers } =
     useCommunity();
 
   const [profile, setProfile] = useState(null);
@@ -356,6 +356,14 @@ export default function ProfilePage() {
                   project={project}
                   onLike={toggleLike}
                   onView={setSelectedProject}
+                  canDelete={isOwner}
+                  onDelete={async (id) => {
+                    try {
+                      await deleteProject(id);
+                    } catch (err) {
+                      setError(err.message || 'Unable to delete project.');
+                    }
+                  }}
                 />
               ))}
             </div>

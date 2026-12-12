@@ -2,13 +2,16 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Filter, Plus, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useCommunity } from '../context/CommunityContext';
 import { PROJECT_CATEGORIES } from '../data/sampleProjects';
 import ProjectCard from '../components/community/ProjectCard';
 import ProjectDetailModal from '../components/community/ProjectDetailModal';
 
 export default function ExplorePage() {
-  const { projects, loadingProjects, projectsError, fetchProjects, toggleLike } = useCommunity();
+  const { user } = useAuth();
+  const { projects, loadingProjects, projectsError, fetchProjects, toggleLike, deleteProject } =
+    useCommunity();
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
@@ -207,14 +210,27 @@ export default function ExplorePage() {
           </div>
         ) : (
           <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProjects.map((project) => (
-              <ProjectCard
-                key={project._id}
-                project={project}
-                onLike={toggleLike}
-                onView={setSelectedProject}
-              />
-            ))}
+            {filteredProjects.map((project) => {
+              const isOwner =
+                Boolean(user?.username) &&
+                user.username.toLowerCase() === project.developerUsername?.toLowerCase();
+              return (
+                <ProjectCard
+                  key={project._id}
+                  project={project}
+                  onLike={toggleLike}
+                  onView={setSelectedProject}
+                  canDelete={isOwner}
+                  onDelete={async (id) => {
+                    try {
+                      await deleteProject(id);
+                    } catch {
+                      // Delete errors surface inside detail modal if backend rejects
+                    }
+                  }}
+                />
+              );
+            })}
           </div>
         )}
       </div>

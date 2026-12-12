@@ -1,10 +1,18 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, ExternalLink, Github, Heart, User, X } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useCommunity } from '../../context/CommunityContext';
+import GooeyDeleteConfirm from '../common/GooeyDeleteConfirm';
 
 export default function ProjectDetailModal({ project, onClose, onLike }) {
+  const { user } = useAuth();
+  const { deleteProject } = useCommunity();
+  const [deleteError, setDeleteError] = useState('');
+
   useEffect(() => {
+    setDeleteError('');
     if (!project) return;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.();
@@ -12,6 +20,22 @@ export default function ProjectDetailModal({ project, onClose, onLike }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [project, onClose]);
+
+  const isAuthor =
+    Boolean(user?.username) &&
+    Boolean(project?.developerUsername) &&
+    user.username.toLowerCase() === project.developerUsername.toLowerCase();
+
+  const handleDelete = async () => {
+    if (!project?._id) return;
+    setDeleteError('');
+    try {
+      await deleteProject(project._id);
+      onClose?.();
+    } catch (err) {
+      setDeleteError(err.message || 'Unable to delete project.');
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -21,7 +45,7 @@ export default function ProjectDetailModal({ project, onClose, onLike }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
           aria-label={project.title}
@@ -50,7 +74,7 @@ export default function ProjectDetailModal({ project, onClose, onLike }) {
                 className="h-full w-full object-cover"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent" />
-              <span className="absolute bottom-4 left-6 rounded-full border border-white/15 bg-black/65 px-3.5 py-1 font-mono text-xs text-auracyan backdrop-blur-md">
+              <span className="absolute bottom-4 left-6 rounded-full border border-white/15 bg-[#0e1016] px-3.5 py-1 font-mono text-xs text-auracyan">
                 {project.category}
               </span>
             </div>
@@ -65,7 +89,7 @@ export default function ProjectDetailModal({ project, onClose, onLike }) {
                     <Link
                       to={`/profile/${encodeURIComponent(project.developerUsername)}`}
                       onClick={onClose}
-                      className="inline-flex items-center gap-1.5 font-medium text-ivory hover:text-auracyan transition"
+                      className="inline-flex items-center gap-1.5 font-medium text-ivory transition hover:text-auracyan"
                     >
                       <User className="h-3.5 w-3.5 text-auracyan" />
                       <span>@{project.developerUsername}</span>
@@ -115,6 +139,12 @@ export default function ProjectDetailModal({ project, onClose, onLike }) {
                 </div>
               </div>
 
+              {deleteError && (
+                <p className="mt-5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-200">
+                  {deleteError}
+                </p>
+              )}
+
               <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6">
                 <a
                   href={project.websiteUrl}
@@ -138,13 +168,28 @@ export default function ProjectDetailModal({ project, onClose, onLike }) {
                   </a>
                 )}
 
-                <Link
-                  to={`/profile/${encodeURIComponent(project.developerUsername)}`}
-                  onClick={onClose}
-                  className="ml-auto text-xs font-medium text-auracyan hover:underline"
-                >
-                  Explore Developer Profile →
-                </Link>
+                <div className="ml-auto flex items-center gap-3">
+                  <Link
+                    to={`/profile/${encodeURIComponent(project.developerUsername)}`}
+                    onClick={onClose}
+                    className="text-xs font-medium text-auracyan hover:underline"
+                  >
+                    Explore Developer Profile →
+                  </Link>
+
+                  {isAuthor && (
+                    <GooeyDeleteConfirm
+                      align="right"
+                      size={34}
+                      confirmText="Delete"
+                      cancelText="Cancel"
+                      accent="#fa7319"
+                      ariaLabel={`Delete ${project.title}`}
+                      title="Delete project"
+                      onConfirm={handleDelete}
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </motion.div>

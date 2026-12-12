@@ -2,6 +2,7 @@ import { Component, Suspense, lazy } from 'react';
 
 const MeadowBlush = lazy(() => import('./MeadowBlush'));
 const FloatingMeadow = lazy(() => import('./FloatingMeadow'));
+const GlyphMeadow = lazy(() => import('./GlyphMeadow'));
 
 class WebGLBoundary extends Component {
   constructor(props) {
@@ -24,8 +25,8 @@ class WebGLBoundary extends Component {
 /**
  * CustomBackgroundLayer
  * -----------------------------------------------------------------------------
- * Renders the user-provided interactive Three.js 3D meadow scenes (`MeadowBlush`
- * and `FloatingMeadow`) synced to the active track and playback state.
+ * Renders the user-provided interactive 3D/WebGL2 meadow scenes (`MeadowBlush`,
+ * `FloatingMeadow`, and `GlyphMeadow`) synced to the active track and playback state.
  */
 export default function CustomBackgroundLayer({
   activeTrack,
@@ -71,6 +72,25 @@ export default function CustomBackgroundLayer({
               speed={isPlaying ? 8.5 : 3.5}
               cloudSpeed={isPlaying ? 3.2 : 1.4}
               style={{ width: '100%', height: '100%' }}
+            />
+          ) : resolvedScene === 'glyph-meadow' ? (
+            <GlyphMeadow
+              background="#05070A"
+              colors={
+                sceneCfg.colors || {
+                  grass: '#4FC28A',
+                  tips: activeTrack?.accentColor || '#F2D27A',
+                  flowers: '#F07BB4',
+                  fireflies: '#D9FF6E',
+                  sky: '#8FB4FF',
+                }
+              }
+              glyphSize={6}
+              scale={62}
+              look={{ glow: isPlaying ? 9.5 : 6.5, shimmer: 4.5, stars: 6 }}
+              wind={isPlaying ? 6.5 : 2.8}
+              interaction={{ brush: true, reach: 5.5, tap: true }}
+              style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
             />
           ) : (
             <FloatingMeadow

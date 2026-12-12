@@ -136,6 +136,18 @@ export function CommunityProvider({ children }) {
     [backendConnected]
   );
 
+  const deleteProject = useCallback(
+    async (projectId) => {
+      if (backendConnected && !String(projectId).startsWith('local-')) {
+        await apiRequest(`/projects/${encodeURIComponent(projectId)}`, {
+          method: 'DELETE',
+        });
+      }
+      setProjects((prev) => prev.filter((p) => p._id !== projectId));
+    },
+    [backendConnected]
+  );
+
   const getDeveloperByUsername = useCallback(
     async (username) => {
       try {
@@ -181,6 +193,7 @@ export function CommunityProvider({ children }) {
         fetchDevelopers,
         toggleLike,
         createProject,
+        deleteProject,
         getDeveloperByUsername,
       }}
     >

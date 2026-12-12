@@ -40,10 +40,12 @@ export default function BackgroundStage({
     dimStrength === 'heavy'
       ? 'from-obsidian/88 via-obsidian/78 to-obsidian/94'
       : dimStrength === 'immersive'
-        ? 'from-obsidian/35 via-transparent to-obsidian/55'
+        ? 'from-obsidian/5 via-transparent to-obsidian/15'
         : isArtworkMode
           ? 'from-obsidian/75 via-obsidian/45 to-obsidian/90'
-          : 'from-obsidian/55 via-obsidian/20 to-obsidian/72';
+          : resolvedScene === 'glyph-meadow'
+            ? 'from-obsidian/25 via-transparent to-obsidian/45'
+            : 'from-obsidian/55 via-obsidian/20 to-obsidian/72';
 
   return (
     <div
@@ -81,9 +83,19 @@ export default function BackgroundStage({
       />
 
       {/* Non-blocking readability gradient & atmospheric film grain */}
-      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${overlayClass}`} />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(5,5,7,0.58)_100%)]" />
-      <div className="film-grain pointer-events-none absolute inset-0 opacity-30" />
+      <div
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-b transition-all duration-700 ${overlayClass}`}
+      />
+      <div
+        className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(5,5,7,0.58)_100%)] transition-opacity duration-700 ${
+          dimStrength === 'immersive' ? 'opacity-0' : 'opacity-100'
+        }`}
+      />
+      <div
+        className={`film-grain pointer-events-none absolute inset-0 transition-opacity duration-700 ${
+          dimStrength === 'immersive' ? 'opacity-10' : 'opacity-30'
+        }`}
+      />
     </div>
   );
 }

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ExternalLink, Eye, Github, Heart } from 'lucide-react';
+import GooeyDeleteConfirm from '../common/GooeyDeleteConfirm';
 
-export default function ProjectCard({ project, onLike, onView }) {
+export default function ProjectCard({ project, onLike, onView, canDelete = false, onDelete }) {
   const [imgError, setImgError] = useState(false);
 
   const thumbnailSrc =
@@ -17,7 +18,7 @@ export default function ProjectCard({ project, onLike, onView }) {
       layout
       whileHover={{ y: -6 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex flex-col overflow-hidden rounded-3xl glass-panel transition hover:border-white/20 hover:shadow-glow"
+      className="group flex flex-col overflow-hidden rounded-[2rem] liquid-glass transition hover:shadow-glow"
     >
       {/* Thumbnail */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-graphite">
@@ -31,7 +32,7 @@ export default function ProjectCard({ project, onLike, onView }) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent" />
 
         <div className="absolute left-3.5 top-3.5">
-          <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] font-medium text-ivory backdrop-blur-md">
+          <span className="rounded-full border border-white/15 bg-[#0e1016] px-3 py-1 font-mono text-[11px] font-medium text-ivory">
             {project.category}
           </span>
         </div>
@@ -40,7 +41,7 @@ export default function ProjectCard({ project, onLike, onView }) {
         <button
           type="button"
           onClick={() => onView?.(project)}
-          className="absolute bottom-3.5 right-3.5 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-medium text-white opacity-90 backdrop-blur-md transition hover:border-auracyan/60 hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100"
+          className="absolute bottom-3.5 right-3.5 flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0e1016] px-3 py-1.5 text-xs font-medium text-white opacity-95 transition hover:border-white/50 sm:opacity-0 sm:group-hover:opacity-100"
         >
           <Eye className="h-3.5 w-3.5 text-auracyan" />
           <span>View Project</span>
@@ -128,13 +129,28 @@ export default function ProjectCard({ project, onLike, onView }) {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onView?.(project)}
-            className="text-xs font-medium text-auracyan transition hover:underline"
-          >
-            Details →
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onView?.(project)}
+              className="text-xs font-medium text-auracyan transition hover:underline"
+            >
+              Details →
+            </button>
+
+            {canDelete && onDelete && (
+              <GooeyDeleteConfirm
+                align="right"
+                size={28}
+                confirmText="Delete"
+                cancelText="Keep"
+                accent="#fa7319"
+                ariaLabel={`Delete ${project.title}`}
+                title="Delete project"
+                onConfirm={() => onDelete(project._id)}
+              />
+            )}
+          </div>
         </div>
       </div>
     </motion.article>

@@ -19,7 +19,7 @@ FreeWill/
 │   │   └── projects/       # Sample community project thumbnails
 │   └── src/
 │       ├── assets/
-│       ├── backgrounds/    # MeadowBlush.tsx, FloatingMeadow.tsx, CustomBackgroundLayer.jsx
+│       ├── backgrounds/    # MeadowBlush.tsx, FloatingMeadow.tsx, GlyphMeadow.tsx, CustomBackgroundLayer.jsx
 │       ├── components/     # background/, common/, community/, layout/, music/
 │       ├── context/        # MusicContext, AuthContext, CommunityContext
 │       ├── data/           # musicConfig.js, sampleProjects.js
@@ -71,4 +71,4 @@ Open `http://localhost:5173`. Vite automatically proxies `/api` and `/uploads` r
 1. Place your original or properly licensed audio files (`.mp3`, `.wav`, `.ogg`) in `frontend/public/music/`, or use the **Add Songs** button directly inside the player's Playlists & Queue drawer for instant session playback.
 2. Place matching album covers in `frontend/public/covers/` and HD backgrounds in `frontend/public/backgrounds/`.
 3. Update `MUSIC_TRACKS` and `MUSIC_PLAYLISTS` inside `frontend/src/data/musicConfig.js`.
-4. Interactive Three.js 3D meadow scenes (`MeadowBlush.tsx` and `FloatingMeadow.tsx`) are integrated inside `frontend/src/backgrounds/` and wired into `CustomBackgroundLayer.jsx`. You can toggle between `Auto (Track Sync)`, `Sunset Meadow 3D`, `Floating Glade 3D`, and `HD Artwork` directly inside the player UI.
+4. Interactive WebGL meadow scenes (`MeadowBlush.tsx`, `FloatingMeadow.tsx`, and `GlyphMeadow.tsx`) are integrated inside `frontend/src/backgrounds/` and wired into `CustomBackgroundLayer.jsx`. You can toggle between `Auto (Track Sync)`, `Sunset Meadow 3D`, `Floating Glade 3D`, `Glyph Meadow`, and `HD Artwork` directly inside the player UI.

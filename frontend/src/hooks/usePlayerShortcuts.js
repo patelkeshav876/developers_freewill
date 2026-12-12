@@ -14,7 +14,7 @@ export function usePlayerShortcuts() {
     toggleMute,
     toggleShuffle,
     cycleRepeat,
-    setZenMode,
+    toggleZenMode,
   } = useMusic();
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function usePlayerShortcuts() {
       } else if (event.key.toLowerCase() === 'r') {
         cycleRepeat();
       } else if (event.key.toLowerCase() === 'z') {
-        setZenMode((prev) => !prev);
+        toggleZenMode();
       }
     };
 
@@ -59,6 +59,6 @@ export function usePlayerShortcuts() {
     toggleMute,
     toggleShuffle,
     cycleRepeat,
-    setZenMode,
+    toggleZenMode,
   ]);
 }

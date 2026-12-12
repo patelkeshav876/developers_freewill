@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-obsidian/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-6 py-12 md:flex-row md:items-center">
+    <footer className="relative z-10 border-t border-white/10 bg-[#090a0d]">
+      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-6 pb-28 pt-12 md:flex-row md:items-center">
         <div>
           <div className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-auracyan shadow-[0_0_12px_#67d4e4]" />
@@ -23,6 +23,9 @@ export default function Footer() {
           </Link>
           <Link to="/music" className="hover:text-white transition">
             Music
+          </Link>
+          <Link to="/library" className="hover:text-white transition">
+            Library
           </Link>
           <Link to="/community" className="hover:text-white transition">
             Community
