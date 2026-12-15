@@ -96,7 +96,7 @@ export default function JoinPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pointer-events-auto relative z-10 flex min-h-screen items-center justify-center bg-obsidian/75 px-4 pb-28 pt-28"
+      className="pointer-events-auto relative z-10 flex min-h-screen items-center justify-center bg-obsidian/75 px-4 pb-28 pt-14"
     >
       <div className="w-full max-w-2xl rounded-[2rem] glass-panel-strong p-6 sm:p-10 shadow-glass">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">

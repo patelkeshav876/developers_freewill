@@ -7,7 +7,7 @@ import { CommunityProvider } from './context/CommunityContext';
 import { usePlayerShortcuts } from './hooks/usePlayerShortcuts';
 import { useInvertedScroll } from './hooks/useInvertedScroll';
 import BackgroundStage from './components/background/BackgroundStage';
-import Navbar from './components/layout/Navbar';
+import RadialNav from './components/layout/RadialNav';
 import Footer from './components/layout/Footer';
 import MiniPlayerDock from './components/music/MiniPlayerDock';
 import SpotifyEmbedHost from './components/music/SpotifyEmbedHost';
@@ -60,7 +60,7 @@ function AppShell() {
             : 'opacity-100'
         }`}
       >
-        <Navbar />
+        <RadialNav />
 
         <main className="pointer-events-none relative z-10">
           <Suspense fallback={<div className="min-h-screen" />}>

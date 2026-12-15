@@ -32,7 +32,7 @@ export default function LibrarySection({ standalone = false }) {
   return (
     <section
       id="freewill-library"
-      className={`relative z-10 px-4 sm:px-8 ${standalone ? 'pb-28 pt-32' : 'py-24 sm:py-32'}`}
+      className={`relative z-10 px-4 sm:px-8 ${standalone ? 'pb-28 pt-14 sm:pt-16' : 'py-24 sm:py-32'}`}
     >
       <div className="mx-auto max-w-7xl">
         {/* Heading */}

@@ -228,7 +228,7 @@ export default function SubmitProjectPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pointer-events-auto relative z-10 min-h-screen bg-obsidian/75 px-4 pb-28 pt-28 sm:px-8"
+      className="pointer-events-auto relative z-10 min-h-screen bg-obsidian/75 px-4 pb-28 pt-12 sm:px-8 sm:pt-16"
     >
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">

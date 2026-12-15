@@ -82,7 +82,7 @@ export default function FullScreenPlayer({ showScrollCue = false, onExploreClick
   return (
     <section
       aria-label="FreeWill Studio Deck"
-      className="pointer-events-none relative flex min-h-screen w-full flex-col justify-between px-4 pb-8 pt-24 sm:px-8 lg:px-14"
+      className="pointer-events-none relative flex min-h-screen w-full flex-col justify-between px-4 pb-8 pt-7 sm:px-8 sm:pt-9 lg:px-14"
     >
       {/* Top Hardware Telemetry & Environment Bar */}
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
