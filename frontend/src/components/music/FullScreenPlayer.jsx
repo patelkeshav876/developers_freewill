@@ -184,13 +184,13 @@ export default function FullScreenPlayer({ showScrollCue = false, onExploreClick
 
                   {/* Editorial Track Lockup */}
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-ivory/65">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/65">
                       {currentTrack?.album || 'FreeWill Session'}
                     </p>
-                    <h1 className="mt-2 line-clamp-2 font-display text-4xl font-bold uppercase leading-[0.92] tracking-tight text-white drop-shadow-[0_8px_28px_rgba(0,0,0,0.75)] sm:text-6xl">
+                    <h1 className="mt-1.5 line-clamp-2 font-display text-3xl font-bold uppercase leading-[0.94] tracking-tight text-white drop-shadow-[0_6px_22px_rgba(0,0,0,0.75)] sm:text-4xl">
                       {currentTrack?.title}
                     </h1>
-                    <p className="mt-2 font-serif text-2xl italic text-ivory/90 drop-shadow sm:text-3xl">
+                    <p className="mt-1.5 font-serif text-xl italic text-ivory/90 drop-shadow sm:text-2xl">
                       {currentTrack?.artist}
                     </p>
 

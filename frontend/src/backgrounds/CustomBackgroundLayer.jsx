@@ -3,6 +3,7 @@ import { Component, Suspense, lazy } from 'react';
 const MeadowBlush = lazy(() => import('./MeadowBlush'));
 const FloatingMeadow = lazy(() => import('./FloatingMeadow'));
 const GlyphMeadow = lazy(() => import('./GlyphMeadow'));
+const ButterflyDrift = lazy(() => import('./ButterflyDrift'));
 
 class WebGLBoundary extends Component {
   constructor(props) {
@@ -91,6 +92,23 @@ export default function CustomBackgroundLayer({
               wind={isPlaying ? 6.5 : 2.8}
               interaction={{ brush: true, reach: 5.5, tap: true }}
               style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
+            />
+          ) : resolvedScene === 'butterfly-drift' ? (
+            <ButterflyDrift
+              background={sceneCfg.background || '#0A0D12'}
+              baseColor={sceneCfg.baseColor || '#00FFE8'}
+              accentColor={sceneCfg.accentColor || '#0046FF'}
+              density={sceneCfg.density ?? 120}
+              size={sceneCfg.size ?? 52}
+              speed={isPlaying ? 100 : 52}
+              flap={isPlaying ? 10 : 6}
+              wander={22}
+              depth={100}
+              blur={0}
+              hover={140}
+              reach={22}
+              vignette={85}
+              style={{ width: '100%', height: '100%' }}
             />
           ) : (
             <FloatingMeadow

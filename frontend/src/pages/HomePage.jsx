@@ -143,13 +143,13 @@ export default function HomePage() {
           style={{ y: heroY, scale: heroScale, opacity: heroOpacity }}
           className="relative z-10 mx-auto my-auto grid w-full max-w-7xl gap-8 pt-6 lg:grid-cols-12 lg:items-end"
         >
-          {/* Towering Compressed Grotesk Headline (inspired by editorial Swiss poster) */}
+          {/* Minimal Cute Headline + Right Swiss Index */}
           <div className="lg:col-span-8">
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-[3.9rem] font-bold uppercase leading-[0.86] tracking-[-0.02em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.75)] sm:text-[6rem] lg:text-[7.25rem] xl:text-[8.75rem]"
+              className="font-display text-4xl font-bold uppercase leading-[0.9] tracking-[-0.015em] text-white drop-shadow-[0_8px_28px_rgba(0,0,0,0.72)] sm:text-5xl lg:text-[3.5rem]"
             >
               Code Without
               <br />
@@ -159,54 +159,54 @@ export default function HomePage() {
             </motion.h1>
 
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.12 }}
-              className="pointer-events-auto mt-7 flex flex-wrap items-center gap-2.5"
+              className="pointer-events-auto mt-6 flex flex-wrap items-center gap-2"
             >
               <Link
                 to="/explore"
-                className="group inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-obsidian shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition hover:bg-ivory"
+                className="group inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-obsidian shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition hover:bg-ivory"
               >
-                <Compass className="h-4 w-4" />
-                <span>Explore Community</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                <Compass className="h-3.5 w-3.5" />
+                <span>Explore</span>
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
               </Link>
 
               <Link
                 to="/submit"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-[#0e1016] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:border-white/50 hover:bg-[#171a24]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#0e1016] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition hover:border-white/50 hover:bg-[#171a24]"
               >
-                <Plus className="h-4 w-4" />
-                <span>Share Creation</span>
+                <Plus className="h-3.5 w-3.5" />
+                <span>Share</span>
               </Link>
 
               <button
                 type="button"
                 onClick={() => setQueueOpen(true)}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-[#12151e] px-4 py-3 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ivory transition hover:border-white/45 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-[#12151e] px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ivory transition hover:border-white/45 hover:text-white"
               >
-                <Disc3 className="h-4 w-4 text-[#1ed760]" />
+                <Disc3 className="h-3.5 w-3.5 text-[#1ed760]" />
                 <span>Spotify / Audio</span>
               </button>
             </motion.div>
           </div>
 
-          {/* Right Swiss Poster Column */}
+          {/* Right Compact Index Column */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.18 }}
-            className="pointer-events-auto flex flex-col items-start gap-5 border-l border-white/15 pl-5 lg:col-span-4"
+            className="pointer-events-auto flex flex-col items-start gap-4 border-l border-white/15 pl-4 lg:col-span-4"
           >
-            <ul className="space-y-1 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory/85 drop-shadow">
+            <ul className="space-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory/85 drop-shadow">
               <li>01 / Full-Screen 3D Audio</li>
               <li>02 / Spotify &amp; Local Deck</li>
               <li>03 / Reader&apos;s Library</li>
               <li>04 / Open Builder Showcase</li>
             </ul>
 
-            <p className="max-w-xs text-sm leading-relaxed text-ivory/85 drop-shadow">
+            <p className="max-w-xs text-xs leading-relaxed text-ivory/85 drop-shadow">
               A little music. A lot of freedom. Unlimited creativity. Built for developers crafting
               outside boundaries.
             </p>
@@ -214,7 +214,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={scrollToCommunity}
-              className="rounded-md border border-white/25 bg-[#0e1016] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-white transition hover:border-white/55 hover:bg-[#161a24]"
+              className="rounded-md border border-white/25 bg-[#0e1016] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white transition hover:border-white/55 hover:bg-[#161a24]"
             >
               {invertedScroll ? 'Scroll Up ↑ Community' : 'Scroll Down ↓ Explore'}
             </button>
@@ -229,19 +229,19 @@ export default function HomePage() {
         ref={communityRef}
         className="pointer-events-auto relative border-t border-white/15 bg-[#090a0d]"
       >
-        {/* Solid Condensed Typographic Marquee */}
-        <div className="overflow-hidden border-b border-white/15 bg-[#0e1016] py-5">
+        {/* Minimal Typographic Marquee */}
+        <div className="overflow-hidden border-b border-white/15 bg-[#0e1016] py-3.5">
           <motion.div
             style={{ x: marqueeX }}
-            className="flex items-baseline whitespace-nowrap text-4xl text-white/20 sm:text-6xl"
+            className="flex items-baseline whitespace-nowrap text-xl text-white/25 sm:text-3xl"
           >
-            <span className="mr-10 font-display font-bold uppercase tracking-tight">
+            <span className="mr-8 font-display font-bold uppercase tracking-tight">
               LISTEN FREELY • BUILD FREELY
             </span>
-            <span className="mr-10 font-serif italic text-white/55">
+            <span className="mr-8 font-serif italic text-white/55">
               code without limits,
             </span>
-            <span className="mr-10 font-display font-bold uppercase tracking-tight">
+            <span className="mr-8 font-display font-bold uppercase tracking-tight">
               SHARE FREELY • DISCOVER FREELY
             </span>
             <span className="font-serif italic text-white/55">create without permission</span>
@@ -251,30 +251,30 @@ export default function HomePage() {
         <CommunityHeroSection />
 
         {/* Curated Community Creations Preview */}
-        <section className="relative z-10 px-4 pb-10 sm:px-8">
+        <section className="relative z-10 px-4 pb-8 sm:px-8">
           <div className="mx-auto max-w-7xl">
             <motion.div
-              initial={{ opacity: 0, y: 26 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.6 }}
-              className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6"
+              className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-5"
             >
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ivory/60">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/60">
                   01 // Featured Showcase
                 </p>
-                <h2 className="mt-2 font-display text-5xl font-bold uppercase tracking-tight text-white sm:text-7xl">
+                <h2 className="mt-1.5 font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-5xl">
                   Built Without{' '}
                   <span className="font-serif font-normal italic lowercase">permission</span>
                 </h2>
               </div>
               <Link
                 to="/explore"
-                className="group inline-flex items-center gap-2 rounded-full solid-pill px-5 py-2.5 text-sm font-medium text-white transition hover:border-white/40"
+                className="group inline-flex items-center gap-2 rounded-full solid-pill px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white transition hover:border-white/40"
               >
                 <span>View all {projects.length} projects</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </Link>
             </motion.div>
 

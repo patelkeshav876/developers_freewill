@@ -47,17 +47,17 @@ export default function AboutSection({ standalone = false }) {
           transition={{ duration: 0.7 }}
           className="flex flex-col justify-between gap-6 border-b border-white/15 pb-10 lg:flex-row lg:items-end"
         >
-          <div className="max-w-3xl">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ivory/60">
+          <div className="max-w-2xl">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/60">
               03 // Philosophy
             </span>
-            <h2 className="mt-3 font-display text-5xl font-bold uppercase leading-[0.92] tracking-tight text-white sm:text-7xl">
+            <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
               Freedom Is the{' '}
               <span className="font-serif font-normal italic lowercase">best feature.</span>
             </h2>
           </div>
 
-          <p className="max-w-md text-sm leading-relaxed text-ivory/75 sm:text-base">
+          <p className="max-w-md text-xs leading-relaxed text-ivory/75 sm:text-sm">
             FreeWill was created for people who love building things. No creative boundaries. No
             unnecessary rules. Just music, code, ideas, and a community that celebrates what
             developers create.
@@ -78,16 +78,16 @@ export default function AboutSection({ standalone = false }) {
                 className="group flex flex-col justify-between border-b border-white/12 p-7 transition duration-300 hover:bg-white/[0.045] sm:border-r lg:border-b-0 [&:last-child]:border-r-0"
               >
                 <div>
-                  <div className="mb-8 flex items-center justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full solid-lens transition-transform duration-300 group-hover:scale-105">
-                      <Icon className="h-5 w-5 text-white" />
+                  <div className="mb-5 flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full solid-lens transition-transform duration-300 group-hover:scale-105">
+                      <Icon className="h-4 w-4 text-white" />
                     </div>
-                    <span className="font-serif text-3xl italic text-white/30 transition group-hover:text-white/70">
+                    <span className="font-serif text-2xl italic text-white/30 transition group-hover:text-white/70">
                       {item.num}.
                     </span>
                   </div>
-                  <h3 className="font-display text-3xl font-bold uppercase tracking-tight text-white">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ivory/70">{item.description}</p>
+                  <h3 className="font-display text-xl font-bold uppercase tracking-tight text-white">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-ivory/70">{item.description}</p>
                 </div>
 
                 <div className="mt-6 h-[1px] w-8 bg-white/25 transition-all duration-300 group-hover:w-full group-hover:bg-white/60" />

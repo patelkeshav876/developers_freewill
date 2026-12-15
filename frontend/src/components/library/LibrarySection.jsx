@@ -43,15 +43,15 @@ export default function LibrarySection({ standalone = false }) {
           transition={{ duration: 0.65 }}
           className="flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
-          <div className="max-w-3xl">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ivory/60">
+          <div className="max-w-2xl">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/60">
               02 // Reading Room
             </span>
-            <h2 className="mt-3 font-display text-5xl font-bold uppercase leading-[0.92] tracking-tight text-white sm:text-7xl">
+            <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
               The Reader&apos;s{' '}
               <span className="font-serif font-normal italic lowercase">library.</span>
             </h2>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-ivory/75 sm:text-lg">
+            <p className="mt-3 max-w-xl text-xs leading-relaxed text-ivory/75 sm:text-sm">
               Hover across the bookshelf to flip covers in 3D, and click any volume to read essays
               on creative coding, audio flow state, and building without permission.
             </p>
@@ -60,9 +60,9 @@ export default function LibrarySection({ standalone = false }) {
           {!standalone && (
             <Link
               to="/library"
-              className="inline-flex w-fit items-center gap-2 rounded-full solid-pill px-5 py-2.5 text-sm font-medium text-white transition hover:border-white/40"
+              className="inline-flex w-fit items-center gap-2 rounded-full solid-pill px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white transition hover:border-white/40"
             >
-              <BookOpen className="h-4 w-4 text-auragold" />
+              <BookOpen className="h-3.5 w-3.5 text-auragold" />
               <span>Open Full Library</span>
             </Link>
           )}
@@ -120,7 +120,7 @@ export default function LibrarySection({ standalone = false }) {
                     {book.subtitle}
                   </span>
                 </div>
-                <h3 className="mt-3 font-display text-xl font-bold uppercase tracking-tight text-white transition group-hover:text-auragold">
+                <h3 className="mt-2.5 font-display text-base font-bold uppercase tracking-tight text-white transition group-hover:text-auragold">
                   {book.title}
                 </h3>
                 <p className="mt-1 text-xs text-ivory/70">{book.label}</p>

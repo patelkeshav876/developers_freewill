@@ -76,10 +76,10 @@ export default function ExplorePage() {
               <Sparkles className="h-3.5 w-3.5" />
               Community Project Gallery
             </span>
-            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
               Explore Developer Creations
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-silvermist sm:text-base">
+            <p className="mt-1.5 max-w-xl text-xs text-silvermist sm:text-sm">
               Websites, creative experiments, audio toys, developer tools, and portfolios crafted
               freely by makers across the FreeWill community.
             </p>

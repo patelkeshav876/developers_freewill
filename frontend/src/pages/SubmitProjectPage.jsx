@@ -236,10 +236,10 @@ export default function SubmitProjectPage() {
             <Sparkles className="h-3.5 w-3.5" />
             Submit Your Website
           </span>
-          <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
             Share Your Creation
           </h1>
-          <p className="mt-2 text-sm text-silvermist sm:text-base">
+          <p className="mt-1.5 text-xs text-silvermist sm:text-sm">
             Publish your website, experiment, or tool to the FreeWill gallery. Validated URLs only.
           </p>
         </div>
