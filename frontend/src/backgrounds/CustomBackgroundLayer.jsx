@@ -4,6 +4,7 @@ const MeadowBlush = lazy(() => import('./MeadowBlush'));
 const FloatingMeadow = lazy(() => import('./FloatingMeadow'));
 const GlyphMeadow = lazy(() => import('./GlyphMeadow'));
 const ButterflyDrift = lazy(() => import('./ButterflyDrift'));
+const LanternLotus = lazy(() => import('./LanternLotus'));
 
 class WebGLBoundary extends Component {
   constructor(props) {
@@ -92,6 +93,17 @@ export default function CustomBackgroundLayer({
               wind={isPlaying ? 6.5 : 2.8}
               interaction={{ brush: true, reach: 5.5, tap: true }}
               style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
+            />
+          ) : resolvedScene === 'lantern-lotus' ? (
+            <LanternLotus
+              background={sceneCfg.background || '#050507'}
+              colors={sceneCfg.colors || { petal: '#FF9AAA', light: '#FFD08A', sheen: '#8C9CFF' }}
+              flowerSize={sceneCfg.flowerSize ?? 165}
+              glow={isPlaying ? 6.5 : 4.8}
+              speed={isPlaying ? 6.5 : 3.5}
+              spin={isPlaying ? 1.4 : 0.7}
+              float={isPlaying ? 5 : 3}
+              style={{ width: '100%', height: '100%' }}
             />
           ) : resolvedScene === 'butterfly-drift' ? (
             <ButterflyDrift

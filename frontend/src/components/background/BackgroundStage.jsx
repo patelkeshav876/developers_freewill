@@ -171,8 +171,10 @@ export default function BackgroundStage({
         ? 'from-obsidian/5 via-transparent to-obsidian/15'
         : isArtworkMode
           ? 'from-obsidian/75 via-obsidian/45 to-obsidian/90'
-          : resolvedScene === 'glyph-meadow' || resolvedScene === 'butterfly-drift'
-            ? 'from-obsidian/20 via-transparent to-obsidian/40'
+          : resolvedScene === 'glyph-meadow' ||
+              resolvedScene === 'butterfly-drift' ||
+              resolvedScene === 'lantern-lotus'
+            ? 'from-obsidian/15 via-transparent to-obsidian/35'
             : 'from-obsidian/55 via-obsidian/20 to-obsidian/72';
 
   return (

@@ -15,6 +15,7 @@ export const BACKGROUND_MODES = [
   { id: 'floating-meadow', label: 'Floating Glade 3D' },
   { id: 'glyph-meadow', label: 'Glyph Meadow' },
   { id: 'butterfly-drift', label: 'Butterfly Drift' },
+  { id: 'lantern-lotus', label: 'Lantern Lotus 3D' },
   { id: 'artwork', label: 'HD Artwork' },
 ];
 
