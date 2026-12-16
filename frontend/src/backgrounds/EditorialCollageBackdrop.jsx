@@ -42,7 +42,7 @@ export default function EditorialCollageBackdrop({ activeTrack, isPlaying }) {
         <span className="inline-flex w-fit -rotate-3 items-center gap-2 rounded-full border-2 border-ink bg-butter px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-ink shadow-[4px_4px_0px_#171717]">
           ★ ISSUE 01 // ZINE EDITION
         </span>
-        <span className="font-poster text-[5.5rem] leading-[0.82] tracking-tight text-offwhite/90 drop-shadow-[4px_4px_0px_#171717] sm:text-[7.5rem]">
+        <span className="poster-yellow-red-stroke font-poster text-[5.5rem] leading-[0.82] tracking-tight sm:text-[7.5rem]">
           FREE
           <br />
           WILL.

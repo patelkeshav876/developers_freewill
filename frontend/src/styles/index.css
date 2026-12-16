@@ -83,10 +83,10 @@ html.light ::-webkit-scrollbar-thumb:hover {
 }
 
 html.light .liquid-glass {
-  background-color: #171717;
+  background-color: #FFF9E9;
   border: 2px solid #171717;
-  box-shadow: 8px 8px 0px #304FC5;
-  color: #FFF9E9;
+  box-shadow: 6px 6px 0px #171717;
+  color: #171717;
 }
 
 .solid-pill {
@@ -174,10 +174,10 @@ html.light .solid-lens {
 }
 
 html.light .glass-panel {
-  background-color: #171717;
+  background-color: #FFF0B5;
   border: 2px solid #171717;
-  box-shadow: 7px 7px 0px #FFF06A;
-  color: #FFF9E9;
+  box-shadow: 6px 6px 0px #171717;
+  color: #171717;
 }
 
 .glass-panel-strong {
@@ -187,10 +187,37 @@ html.light .glass-panel {
 }
 
 html.light .glass-panel-strong {
-  background-color: #171717;
+  background-color: #FFF9E9;
   border: 2px solid #171717;
-  box-shadow: 9px 9px 0px #304FC5;
+  box-shadow: 8px 8px 0px #304FC5;
+  color: #171717;
+}
+
+/* Scoped Light Mode legibility for shared dark-authored surfaces (SpotifyConsole, Modals, Forms) */
+html.light :is(.liquid-glass, .glass-panel, .glass-panel-strong) :is(.text-white, .text-ivory, .text-ivory\/90, .text-ivory\/85, .text-ivory\/80) {
+  color: #171717;
+}
+
+html.light :is(.liquid-glass, .glass-panel, .glass-panel-strong) :is(.text-silvermist, .text-ivory\/75, .text-ivory\/70, .text-ivory\/65, .text-ivory\/60) {
+  color: #46423a;
+}
+
+html.light :is(.liquid-glass, .glass-panel, .glass-panel-strong) :is(input, textarea, select) {
+  background-color: #ffffff;
+  border-color: #171717;
+  color: #171717;
+}
+
+html.light :is(.liquid-glass, .glass-panel, .glass-panel-strong) :is(.solid-lens, .bg-cobalt, .bg-cherry, .bg-ink) {
   color: #FFF9E9;
+}
+
+/* Poster Yellow headline with crisp Cherry Red border + Ink drop shadow (Screenshot 2) */
+.poster-yellow-red-stroke {
+  color: #FFF06A;
+  -webkit-text-stroke: 4px #E93632;
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0px #171717;
 }
 
 .glass-pill {

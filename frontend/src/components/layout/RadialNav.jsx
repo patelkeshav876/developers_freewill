@@ -67,22 +67,61 @@ export default function RadialNav() {
 
   const navOptions = useMemo(() => {
     const items = [
-      { id: 'home', label: 'Home', to: '/', icon: Home },
-      { id: 'music', label: 'Music Stage', to: '/music', icon: Disc3 },
-      { id: 'library', label: 'Library', to: '/library', icon: BookOpen },
-      { id: 'community', label: 'Community', to: '/community', icon: Users },
-      { id: 'explore', label: 'Explore Gallery', to: '/explore', icon: Compass },
+      {
+        id: 'home',
+        label: 'Home',
+        to: '/',
+        icon: Home,
+        lightBg: 'bg-butter text-ink',
+        darkAccent: '#67d4e4',
+      },
+      {
+        id: 'music',
+        label: 'Music Stage',
+        to: '/music',
+        icon: Disc3,
+        lightBg: 'bg-cherry text-offwhite',
+        darkAccent: '#1ed760',
+      },
+      {
+        id: 'library',
+        label: 'Library',
+        to: '/library',
+        icon: BookOpen,
+        lightBg: 'bg-cream text-ink',
+        darkAccent: '#e8c589',
+      },
+      {
+        id: 'community',
+        label: 'Community',
+        to: '/community',
+        icon: Users,
+        lightBg: 'bg-cobalt text-offwhite',
+        darkAccent: '#9c7cff',
+      },
+      {
+        id: 'explore',
+        label: 'Explore Gallery',
+        to: '/explore',
+        icon: Compass,
+        lightBg: 'bg-tangerine text-ink',
+        darkAccent: '#F47732',
+      },
       {
         id: 'profile',
         label: user ? `@${user.username}` : 'Profile / Join',
         to: user ? `/profile/${encodeURIComponent(user.username)}` : '/join',
         icon: User,
+        lightBg: 'bg-poppink text-ink',
+        darkAccent: '#FF6BC9',
       },
       {
         id: 'theme',
         label: isLight ? 'Switch: Dark Cinema' : 'Switch: Gen-Z Light',
         action: 'theme',
         icon: isLight ? Moon : Sun,
+        lightBg: 'bg-offwhite text-ink',
+        darkAccent: '#FFF06A',
       },
     ];
     const step = 360 / items.length;
@@ -362,7 +401,7 @@ export default function RadialNav() {
             }}
             className="pointer-events-none fixed left-0 top-0 h-0 w-0"
           >
-            {/* Clean Frosted Center × Dismiss Button */}
+            {/* Center × Dismiss Button */}
             <motion.button
               type="button"
               onClick={closeMenu}
@@ -371,12 +410,16 @@ export default function RadialNav() {
               animate={{ opacity: 1, scale: 1 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
               transition={springTransition}
-              className="pointer-events-auto relative -left-[18px] -top-[18px] flex h-9 w-9 items-center justify-center rounded-full bg-white/65 text-[#171717] shadow-[0_6px_18px_rgba(0,0,0,0.18)] backdrop-blur-md transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-white/80"
+              className={`pointer-events-auto relative -left-[18px] -top-[18px] flex h-9 w-9 items-center justify-center rounded-full transition focus:outline-none focus:ring-2 ${
+                isLight
+                  ? 'border-2 border-ink bg-butter text-ink shadow-[4px_4px_0px_#171717] hover:bg-cherry hover:text-offwhite focus:ring-cobalt'
+                  : 'border border-white/25 bg-[#12151e]/90 text-white shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md hover:border-white/55 focus:ring-white/60'
+              }`}
             >
               <X className="h-4 w-4" strokeWidth={2.2} />
             </motion.button>
 
-            {/* Circular Monochrome Nodes + Side Tooltip Bubble */}
+            {/* Colorful Circular Nodes with Shadows + Side Tooltip Bubble */}
             <div role="menu" aria-label="FreeWill radial navigation">
               {nodePositions.map((opt, idx) => {
                 const Icon = opt.icon;
@@ -396,7 +439,7 @@ export default function RadialNav() {
                       opacity: 1,
                       x: opt.x,
                       y: opt.y,
-                      scale: active ? 1.1 : 1,
+                      scale: active ? 1.14 : 1,
                     }}
                     exit={
                       shouldReduceMotion
@@ -418,26 +461,55 @@ export default function RadialNav() {
                       }}
                       onClick={() => selectOption(opt)}
                       aria-current={currentRoute ? 'page' : undefined}
-                      className={`pointer-events-auto relative -left-[22px] -top-[22px] flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-black/40 ${
-                        active
-                          ? 'bg-[#111216] text-white shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
-                          : 'bg-[#f5f5f7] text-[#141518] shadow-[0_8px_22px_rgba(0,0,0,0.22)] hover:bg-[#111216] hover:text-white'
+                      style={
+                        !isLight
+                          ? {
+                              borderColor: active ? opt.darkAccent : `${opt.darkAccent}55`,
+                              boxShadow: active
+                                ? `0 12px 30px ${opt.darkAccent}66, 0 6px 18px rgba(0,0,0,0.65)`
+                                : `0 10px 24px rgba(0,0,0,0.65), 0 0 14px ${opt.darkAccent}26`,
+                            }
+                          : undefined
+                      }
+                      className={`pointer-events-auto relative -left-[22px] -top-[22px] flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus:ring-2 ${
+                        isLight
+                          ? `border-2 border-ink ${opt.lightBg} ${
+                              active
+                                ? 'shadow-[6px_6px_0px_#171717]'
+                                : 'shadow-[4px_4px_0px_#171717]'
+                            } focus:ring-cobalt`
+                          : active
+                            ? 'border-2 bg-[#171b26] text-white focus:ring-white/60'
+                            : 'border bg-[#10131c]/95 text-white backdrop-blur-md hover:bg-[#171b26] focus:ring-white/60'
                       }`}
                     >
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                      <Icon
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={2}
+                        style={!isLight ? { color: active ? '#ffffff' : opt.darkAccent } : undefined}
+                      />
                       {currentRoute && !active && (
-                        <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#111216]" />
+                        <span
+                          className={`absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ${
+                            isLight ? 'border border-ink bg-ink' : 'border border-[#10131c]'
+                          }`}
+                          style={!isLight ? { backgroundColor: opt.darkAccent } : undefined}
+                        />
                       )}
                     </button>
 
-                    {/* Speech-bubble side label matching Screenshot 1 */}
+                    {/* Colorful Speech-bubble side label */}
                     {active && (
                       <motion.div
                         initial={{ opacity: 0, x: tooltipOnLeft ? 6 : -6, scale: 0.94 }}
                         animate={{ opacity: 1, x: 0, scale: 1 }}
                         transition={{ duration: 0.12 }}
-                        className={`pointer-events-none absolute top-[-16px] z-20 whitespace-nowrap rounded-xl bg-[#f8f8fa] px-3.5 py-1.5 font-sans text-xs font-semibold text-[#141518] shadow-[0_10px_28px_rgba(0,0,0,0.24)] ${
-                          tooltipOnLeft ? 'right-[30px]' : 'left-[30px]'
+                        className={`pointer-events-none absolute top-[-16px] z-20 whitespace-nowrap rounded-xl px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider ${
+                          tooltipOnLeft ? 'right-[32px]' : 'left-[32px]'
+                        } ${
+                          isLight
+                            ? 'border-2 border-ink bg-butter text-ink shadow-[4px_4px_0px_#171717]'
+                            : 'border border-white/25 bg-[#12151e] text-white shadow-[0_12px_28px_rgba(0,0,0,0.6)]'
                         }`}
                       >
                         {opt.label}

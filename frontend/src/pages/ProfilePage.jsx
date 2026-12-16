@@ -265,7 +265,11 @@ export default function ProfilePage() {
           {editing && isOwner && (
             <form
               onSubmit={handleSaveProfile}
-              className="mt-6 space-y-4 rounded-2xl border border-white/12 bg-black/35 p-5"
+              className={`mt-6 space-y-4 rounded-2xl p-5 ${
+                isLight
+                  ? 'border-2 border-ink bg-cream'
+                  : 'border border-white/12 bg-black/35'
+              }`}
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>

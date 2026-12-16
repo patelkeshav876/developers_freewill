@@ -570,11 +570,11 @@ export default function EarbudsCaseStage3D({
       const externalHover = hoveredRef.current ?? localHoverId;
       const isCompact = (container.clientWidth || 900) < 720;
 
-      // Smooth camera parallax + compact zoom adaptation
-      const baseZ = isCompact ? 9.6 : activeId ? 7.15 : 7.55;
-      camera.position.x += (camTarget.x - camera.position.x) * 0.06;
-      camera.position.y += (camTarget.y - camera.position.y) * 0.06;
-      camera.position.z += (baseZ - camera.position.z) * 0.06;
+      // Steady gallery camera (no idle drift)
+      const baseZ = isCompact ? 9.6 : 7.55;
+      camera.position.x += (0 - camera.position.x) * 0.08;
+      camera.position.y += (1.25 - camera.position.y) * 0.08;
+      camera.position.z += (baseZ - camera.position.z) * 0.08;
       camera.lookAt(0, isCompact ? -0.1 : 0.05, 0);
 
       let openedCase = null;
@@ -582,36 +582,39 @@ export default function EarbudsCaseStage3D({
       cases.forEach((c, idx) => {
         const isSelected = c.def.id === activeId;
         const isHovered = c.def.id === externalHover;
+        const focusAmtTarget = isHovered || isSelected ? 1 : 0;
 
-        c.openAmt += ((isSelected ? 1 : 0) - c.openAmt) * 0.12;
-        c.hoverAmt += ((isHovered || isSelected ? 1 : 0) - c.hoverAmt) * 0.14;
+        c.openAmt += ((isSelected ? 1 : 0) - c.openAmt) * 0.14;
+        c.hoverAmt += (focusAmtTarget - c.hoverAmt) * 0.14;
 
         if (isSelected) openedCase = c;
 
         const basePos = layoutTargets[idx];
-        const bob = prefersReduced ? 0 : Math.sin(t * 1.45 + idx * 0.85) * 0.075;
-        const targetY = basePos.y + bob + c.hoverAmt * 0.12;
+        // Stationary at rest; glides forward toward camera on mouseover / selection
+        const targetX = basePos.x * (1 - c.hoverAmt * 0.22);
+        const targetY = basePos.y + c.hoverAmt * 0.22;
+        const targetZ = basePos.z + c.hoverAmt * 1.75;
 
-        c.root.position.x += (basePos.x - c.root.position.x) * 0.12;
+        c.root.position.x += (targetX - c.root.position.x) * 0.14;
         c.root.position.y += (targetY - c.root.position.y) * 0.14;
-        c.root.position.z += (basePos.z + c.openAmt * 0.45 - c.root.position.z) * 0.12;
+        c.root.position.z += (targetZ - c.root.position.z) * 0.14;
 
-        const s = layoutScales[idx] * (1 + c.hoverAmt * 0.08 + c.openAmt * 0.06);
+        const s = layoutScales[idx] * (1 + c.hoverAmt * 0.22);
         c.root.scale.setScalar(s);
 
-        // Slight angled product pose + responsive hover swivel
+        // Stationary angled exhibition pose -> faces viewer cleanly on mouseover
         const restYaw = (idx % 4 - 1.5) * -0.14;
-        const targetYaw = isSelected ? 0.18 : isHovered ? 0.34 * Math.sin(t * 1.4) : restYaw;
-        const targetPitch = isSelected ? 0.24 : 0.16 + c.hoverAmt * 0.06;
-        c.root.rotation.y += (targetYaw - c.root.rotation.y) * 0.1;
-        c.root.rotation.x += (targetPitch - c.root.rotation.x) * 0.1;
+        const targetYaw = isSelected || isHovered ? 0 : restYaw;
+        const targetPitch = isSelected || isHovered ? 0.24 : 0.16;
+        c.root.rotation.y += (targetYaw - c.root.rotation.y) * 0.12;
+        c.root.rotation.x += (targetPitch - c.root.rotation.x) * 0.12;
 
-        // Open hinged lid cleanly up to -108 deg (-1.88 rad)
+        // Open hinged lid cleanly up to -108 deg (-1.88 rad) when clicked
         c.lidPivot.rotation.x = -c.openAmt * 1.88;
 
         // Lift earbuds subtly when case opens
         c.earbudsGroup.position.y = c.openAmt * 0.13;
-        c.shadowPlane.material.opacity = 0.65 - c.hoverAmt * 0.15;
+        c.shadowPlane.material.opacity = 0.65 - c.hoverAmt * 0.25;
       });
 
       // Float musical notes gently out of the opened case
@@ -630,7 +633,6 @@ export default function EarbudsCaseStage3D({
         n.sprite.material.opacity = fade * 0.85;
       });
 
-      dustPoints.rotation.y = t * 0.025;
       renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(animate);
     };

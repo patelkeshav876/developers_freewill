@@ -104,7 +104,13 @@ export default function LibrarySection({ standalone = false }) {
           transition={{ duration: 0.65 }}
           className="mt-10 overflow-hidden rounded-[2.5rem] liquid-glass p-2 sm:p-4"
         >
-          <div className="relative h-[380px] w-full overflow-hidden rounded-[2rem] bg-[#07080c] sm:h-[480px] lg:h-[560px]">
+          <div
+            className={`relative h-[380px] w-full overflow-hidden rounded-[2rem] sm:h-[480px] lg:h-[560px] ${
+              isLight
+                ? 'border-2 border-ink bg-cream halftone-paper'
+                : 'bg-[#07080c]'
+            }`}
+          >
             <BookshelfCoverFlip
               books={LIBRARY_BOOKS}
               monogram="F"
@@ -122,7 +128,11 @@ export default function LibrarySection({ standalone = false }) {
                 background: 'transparent',
               }}
             />
-            <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full solid-pill px-4 py-1 text-[11px] font-mono text-ivory/85">
+            <div
+              className={`pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full solid-pill px-4 py-1 text-[11px] font-mono ${
+                isLight ? 'font-bold text-ink' : 'text-ivory/85'
+              }`}
+            >
               Hover spines to flip • Click any book to read
             </div>
           </div>
@@ -136,25 +146,45 @@ export default function LibrarySection({ standalone = false }) {
               type="button"
               whileHover={{ y: -4 }}
               onClick={() => setActiveBookIndex(idx)}
-              className="group flex flex-col justify-between rounded-3xl liquid-glass p-4 text-left transition hover:border-white/35"
+              className={`group flex flex-col justify-between rounded-3xl p-4 text-left transition ${
+                isLight
+                  ? 'border-2 border-ink bg-offwhite text-ink shadow-[4px_4px_0px_#171717] hover:bg-butter'
+                  : 'liquid-glass hover:border-white/35'
+              }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="h-3 w-3 rounded-full ring-1 ring-white/40"
+                    className={`h-3 w-3 rounded-full ${
+                      isLight ? 'border border-ink' : 'ring-1 ring-white/40'
+                    }`}
                     style={{ backgroundColor: book.spineColor }}
                   />
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-ivory/65">
+                  <span
+                    className={`font-mono text-[10px] uppercase tracking-wider ${
+                      isLight ? 'font-bold text-ink/65' : 'text-ivory/65'
+                    }`}
+                  >
                     {book.subtitle}
                   </span>
                 </div>
-                <h3 className="mt-2.5 font-display text-base font-bold uppercase tracking-tight text-white transition group-hover:text-auragold">
+                <h3
+                  className={`mt-2.5 font-display text-base font-bold uppercase tracking-tight transition ${
+                    isLight ? 'text-ink group-hover:text-cobalt' : 'text-white group-hover:text-auragold'
+                  }`}
+                >
                   {book.title}
                 </h3>
-                <p className="mt-1 text-xs text-ivory/70">{book.label}</p>
+                <p className={`mt-1 text-xs ${isLight ? 'text-ink/75' : 'text-ivory/70'}`}>
+                  {book.label}
+                </p>
               </div>
 
-              <span className="mt-4 inline-block font-mono text-[11px] font-medium text-auragold">
+              <span
+                className={`mt-4 inline-block font-mono text-[11px] font-bold ${
+                  isLight ? 'text-cherry' : 'font-medium text-auragold'
+                }`}
+              >
                 Read Essay →
               </span>
             </motion.button>
@@ -203,7 +233,13 @@ export default function LibrarySection({ standalone = false }) {
               </h2>
               <p className="mt-2 text-sm text-ivory/75">By {activeBook.author}</p>
 
-              <blockquote className="mt-7 rounded-2xl border-l-2 border-auragold bg-[#13161f] p-5 font-serif text-lg italic leading-relaxed text-ivory">
+              <blockquote
+                className={`mt-7 rounded-2xl border-l-4 p-5 font-serif text-lg italic leading-relaxed ${
+                  isLight
+                    ? 'border-cherry bg-cream text-ink'
+                    : 'border-auragold bg-[#13161f] text-ivory'
+                }`}
+              >
                 &ldquo;{activeBook.quote}&rdquo;
               </blockquote>
 

@@ -118,15 +118,25 @@ export default function JoinPage() {
             </h1>
           </div>
 
-          <div className="flex rounded-full border border-white/10 bg-white/5 p-1">
+          <div
+            className={`flex rounded-full p-1 ${
+              isLight ? 'border-2 border-ink bg-cream' : 'border border-white/10 bg-white/5'
+            }`}
+          >
             <button
               type="button"
               onClick={() => {
                 setMode('register');
                 setError('');
               }}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                mode === 'register' ? 'bg-white text-obsidian' : 'text-silvermist hover:text-white'
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                mode === 'register'
+                  ? isLight
+                    ? 'bg-cobalt text-offwhite'
+                    : 'bg-white text-obsidian'
+                  : isLight
+                    ? 'text-ink/70 hover:text-ink'
+                    : 'font-semibold text-silvermist hover:text-white'
               }`}
             >
               Join FreeWill
@@ -137,8 +147,14 @@ export default function JoinPage() {
                 setMode('login');
                 setError('');
               }}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                mode === 'login' ? 'bg-white text-obsidian' : 'text-silvermist hover:text-white'
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                mode === 'login'
+                  ? isLight
+                    ? 'bg-cobalt text-offwhite'
+                    : 'bg-white text-obsidian'
+                  : isLight
+                    ? 'text-ink/70 hover:text-ink'
+                    : 'font-semibold text-silvermist hover:text-white'
               }`}
             >
               Sign In
@@ -293,8 +309,12 @@ export default function JoinPage() {
                         onClick={() => toggleSkill(skill)}
                         className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition ${
                           active
-                            ? 'border-auracyan/50 bg-auracyan/15 text-auracyan'
-                            : 'border-white/10 bg-white/[0.03] text-silvermist hover:text-white'
+                            ? isLight
+                              ? 'border-ink bg-butter font-bold text-ink'
+                              : 'border-auracyan/50 bg-auracyan/15 text-auracyan'
+                            : isLight
+                              ? 'border-ink/30 bg-white text-ink/75 hover:border-ink hover:text-ink'
+                              : 'border-white/10 bg-white/[0.03] text-silvermist hover:text-white'
                         }`}
                       >
                         {skill}
@@ -336,7 +356,11 @@ export default function JoinPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3.5 text-sm font-semibold text-obsidian transition hover:bg-ivory disabled:opacity-60"
+            className={`flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-bold transition disabled:opacity-60 ${
+              isLight
+                ? 'border-2 border-ink bg-cherry text-offwhite shadow-[4px_4px_0px_#171717] hover:bg-tangerine hover:text-ink'
+                : 'bg-white font-semibold text-obsidian hover:bg-ivory'
+            }`}
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{mode === 'register' ? 'Create Developer Profile' : 'Sign In'}</span>

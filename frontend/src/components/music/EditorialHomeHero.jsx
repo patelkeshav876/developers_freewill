@@ -143,12 +143,15 @@ export default function EditorialHomeHero({
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative font-poster text-[3.2rem] uppercase leading-[0.88] tracking-[-0.02em] text-ink sm:text-[4.6rem] lg:text-[5.4rem]"
+            className="relative font-poster text-[3.3rem] uppercase leading-[0.86] tracking-[-0.015em] sm:text-[4.8rem] lg:text-[5.7rem]"
           >
-            <span className="block">CREATE YOUR</span>
-            <span className="relative inline-block font-editorial text-[3.3rem] font-bold italic lowercase text-cobalt sm:text-[4.8rem] lg:text-[5.5rem]">
+            <span className="poster-yellow-red-stroke block">CREATE YOUR</span>
+            <span className="relative inline-block font-editorial text-[3.2rem] font-bold italic lowercase text-cobalt sm:text-[4.7rem] lg:text-[5.4rem]">
               own world.
-              {/* Decorative hand-drawn underline */}
+              {/* Handwritten cherry-red scribble tag + underline echoing Reference #2 */}
+              <span className="pointer-events-none ml-3 inline-block -rotate-6 font-editorial text-2xl font-bold italic text-cherry sm:text-3xl">
+                freewill!
+              </span>
               <svg
                 viewBox="0 0 280 24"
                 className="pointer-events-none absolute -bottom-2 left-0 h-5 w-full"
@@ -157,7 +160,7 @@ export default function EditorialHomeHero({
                 <path
                   d="M4 16 Q 75 4, 145 14 T 276 10"
                   fill="none"
-                  stroke="#F47732"
+                  stroke="#E93632"
                   strokeWidth="6"
                   strokeLinecap="round"
                 />
@@ -165,7 +168,7 @@ export default function EditorialHomeHero({
             </span>
           </motion.h1>
 
-          {/* Overlapping Sticker + Tagline Row */}
+          {/* Overlapping Sticker + Pixel Hearts + Tagline Row */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -174,6 +177,12 @@ export default function EditorialHomeHero({
           >
             <span className="rounded-xl border-2 border-ink bg-cream px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0px_#171717]">
               NO RULES. JUST CREATIVITY.
+            </span>
+            <span
+              className="inline-flex items-center gap-1 rounded-xl border-2 border-ink bg-offwhite px-3 py-1.5 text-sm leading-none text-cherry shadow-[3px_3px_0px_#171717]"
+              aria-hidden="true"
+            >
+              ♥ ♥ ♥
             </span>
             <p className="max-w-sm rounded-xl border-2 border-ink/20 bg-offwhite/90 px-3 py-1.5 text-xs font-medium leading-snug text-ink/85 backdrop-blur-sm">
               Move your mouse across the canvas to pan the artwork. Built for makers vibing outside
