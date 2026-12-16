@@ -226,6 +226,27 @@ html.light .glass-pill {
   box-shadow: 3px 3px 0px #171717;
 }
 
+/* Woven olive moss linen canvas inspired by vintage vinyl player sleeve */
+.olive-fabric-canvas {
+  background-color: #414c38;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(circle at 25% 20%, rgba(124, 144, 102, 0.25), transparent 60%);
+}
+
 /* Range slider styling for player progress & volume */
 input[type='range'].freewill-slider {
   -webkit-appearance: none;
