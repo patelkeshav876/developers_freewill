@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 const ThemeContext = createContext(null);
 const STORAGE_KEY = 'freewill_theme';
 const STORAGE_NAV_KEY = 'freewill_nav_mode';
+const STORAGE_RADIAL_STYLE_KEY = 'freewill_radial_style';
 
 function readInitialTheme() {
   if (typeof window === 'undefined') return 'dark';
@@ -15,6 +16,12 @@ function readInitialNavMode() {
   if (typeof window === 'undefined') return 'bar';
   const stored = window.localStorage.getItem(STORAGE_NAV_KEY);
   return stored === 'radial' ? 'radial' : 'bar';
+}
+
+function readInitialRadialStyle() {
+  if (typeof window === 'undefined') return 'sculpt';
+  const stored = window.localStorage.getItem(STORAGE_RADIAL_STYLE_KEY);
+  return stored === 'medallion' ? 'medallion' : 'sculpt';
 }
 
 function applyThemeToDom(theme) {
@@ -34,6 +41,7 @@ function applyThemeToDom(theme) {
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(readInitialTheme);
   const [navMode, setNavModeState] = useState(readInitialNavMode); // 'bar' | 'radial'
+  const [radialStyle, setRadialStyleState] = useState(readInitialRadialStyle); // 'medallion' | 'sculpt'
 
   useEffect(() => {
     applyThemeToDom(theme);
@@ -52,6 +60,14 @@ export function ThemeProvider({ children }) {
     }
   }, [navMode]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_RADIAL_STYLE_KEY, radialStyle);
+    } catch {
+      // Ignore storage failures
+    }
+  }, [radialStyle]);
+
   const setTheme = useCallback((nextTheme) => {
     setThemeState(nextTheme === 'light' ? 'light' : 'dark');
   }, []);
@@ -68,6 +84,14 @@ export function ThemeProvider({ children }) {
     setNavModeState((prev) => (prev === 'bar' ? 'radial' : 'bar'));
   }, []);
 
+  const setRadialStyle = useCallback((style) => {
+    setRadialStyleState(style === 'medallion' ? 'medallion' : 'sculpt');
+  }, []);
+
+  const toggleRadialStyle = useCallback(() => {
+    setRadialStyleState((prev) => (prev === 'sculpt' ? 'medallion' : 'sculpt'));
+  }, []);
+
   return (
     <ThemeContext.Provider
       value={{
@@ -80,6 +104,9 @@ export function ThemeProvider({ children }) {
         showNavbar: navMode === 'bar',
         setNavMode,
         toggleNavMode,
+        radialStyle,
+        setRadialStyle,
+        toggleRadialStyle,
       }}
     >
       {children}

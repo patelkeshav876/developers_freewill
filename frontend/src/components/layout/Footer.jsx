@@ -3,7 +3,7 @@ import { useTheme } from '../../context/ThemeContext';
 import ThemeSwitchPill from '../common/ThemeSwitchPill';
 
 export default function Footer() {
-  const { isLight } = useTheme();
+  const { isLight, radialStyle, toggleRadialStyle } = useTheme();
 
   return (
     <footer
@@ -68,6 +68,18 @@ export default function Footer() {
             </Link>
           </div>
           <ThemeSwitchPill compact />
+          <button
+            type="button"
+            onClick={toggleRadialStyle}
+            title="Switch hold-gesture Radial Nav appearance"
+            className={`rounded-full px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider transition ${
+              isLight
+                ? 'border-2 border-ink bg-offwhite text-ink shadow-[3px_3px_0px_#171717] hover:bg-butter'
+                : 'solid-pill text-ivory/85 hover:text-white'
+            }`}
+          >
+            Orb: {radialStyle === 'sculpt' ? 'Toy Sculpt' : 'Medallion'}
+          </button>
         </div>
       </div>
     </footer>
