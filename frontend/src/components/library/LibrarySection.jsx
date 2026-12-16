@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { LIBRARY_BOOKS } from '../../data/libraryBooks';
 import BookshelfCoverFlip from './BookshelfCoverFlip';
 
 export default function LibrarySection({ standalone = false }) {
+  const { isLight } = useTheme();
   const [activeBookIndex, setActiveBookIndex] = useState(null);
 
   const activeBook = activeBookIndex !== null ? LIBRARY_BOOKS[activeBookIndex] : null;
@@ -32,7 +34,11 @@ export default function LibrarySection({ standalone = false }) {
   return (
     <section
       id="freewill-library"
-      className={`relative z-10 px-4 sm:px-8 ${standalone ? 'pb-28 pt-14 sm:pt-16' : 'py-24 sm:py-32'}`}
+      className={`relative z-10 px-4 sm:px-8 ${
+        standalone
+          ? `pb-28 pt-14 sm:pt-16 ${isLight ? 'bg-offwhite/92 halftone-paper text-ink' : ''}`
+          : 'py-24 sm:py-32'
+      }`}
     >
       <div className="mx-auto max-w-7xl">
         {/* Heading */}
@@ -44,14 +50,32 @@ export default function LibrarySection({ standalone = false }) {
           className="flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
           <div className="max-w-2xl">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/60">
+            <span
+              className={`font-mono text-[10px] uppercase tracking-[0.22em] ${
+                isLight ? 'font-bold text-cobalt' : 'text-ivory/60'
+              }`}
+            >
               02 // Reading Room
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
+            <h2
+              className={`mt-2 text-3xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl ${
+                isLight ? 'font-poster text-ink' : 'font-display text-white'
+              }`}
+            >
               The Reader&apos;s{' '}
-              <span className="font-serif font-normal italic lowercase">library.</span>
+              <span
+                className={`font-normal italic lowercase ${
+                  isLight ? 'font-editorial font-bold text-tangerine' : 'font-serif'
+                }`}
+              >
+                library.
+              </span>
             </h2>
-            <p className="mt-3 max-w-xl text-xs leading-relaxed text-ivory/75 sm:text-sm">
+            <p
+              className={`mt-3 max-w-xl text-xs leading-relaxed sm:text-sm ${
+                isLight ? 'font-medium text-ink/80' : 'text-ivory/75'
+              }`}
+            >
               Hover across the bookshelf to flip covers in 3D, and click any volume to read essays
               on creative coding, audio flow state, and building without permission.
             </p>
@@ -60,9 +84,13 @@ export default function LibrarySection({ standalone = false }) {
           {!standalone && (
             <Link
               to="/library"
-              className="inline-flex w-fit items-center gap-2 rounded-full solid-pill px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white transition hover:border-white/40"
+              className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition ${
+                isLight
+                  ? 'border-2 border-ink bg-butter font-bold text-ink shadow-[3px_3px_0px_#171717] hover:bg-cream'
+                  : 'solid-pill text-white hover:border-white/40'
+              }`}
             >
-              <BookOpen className="h-3.5 w-3.5 text-auragold" />
+              <BookOpen className={`h-3.5 w-3.5 ${isLight ? 'text-cherry' : 'text-auragold'}`} />
               <span>Open Full Library</span>
             </Link>
           )}

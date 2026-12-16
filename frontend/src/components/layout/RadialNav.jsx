@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Compass, Disc3, Home, User, Users, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useMusic } from '../../context/MusicContext';
+import { useTheme } from '../../context/ThemeContext';
 
 const HOLD_OPEN_MS = 200;
 const MOVE_CANCEL_BEFORE_OPEN_PX = 12;
@@ -42,6 +43,7 @@ export default function RadialNav() {
   const shouldReduceMotion = useReducedMotion();
   const { user } = useAuth();
   const { sourceMode, zenMode } = useMusic();
+  const { isLight } = useTheme();
 
   const [isOpen, setIsOpen] = useState(false);
   const [openMode, setOpenMode] = useState('hold'); // 'hold' | 'keyboard'
@@ -156,7 +158,7 @@ export default function RadialNav() {
         return;
       }
       if (
-        (e.key === 'm' || e.key === 'M') &&
+        (e.key === '/' || e.key.toLowerCase() === 'g') &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey &&
@@ -321,7 +323,7 @@ export default function RadialNav() {
   };
 
   const isSpotify = sourceMode === 'spotify-sdk' || sourceMode === 'spotify-embed';
-  const accentHex = isSpotify ? '#1ed760' : '#67d4e4';
+  const accentHex = isLight ? '#304FC5' : isSpotify ? '#1ed760' : '#67d4e4';
   const activeNode = activeIndex !== null ? nodePositions[activeIndex] : null;
   const springTransition = shouldReduceMotion
     ? { duration: 0.12 }
@@ -358,8 +360,8 @@ export default function RadialNav() {
               cx="30"
               cy="30"
               r="22"
-              fill="rgba(12,14,20,0.35)"
-              stroke="rgba(255,255,255,0.18)"
+              fill={isLight ? 'rgba(255,240,106,0.85)' : 'rgba(12,14,20,0.35)'}
+              stroke={isLight ? '#171717' : 'rgba(255,255,255,0.18)'}
               strokeWidth="1.5"
             />
             <motion.circle
@@ -367,8 +369,8 @@ export default function RadialNav() {
               cy="30"
               r="22"
               fill="none"
-              stroke={accentHex}
-              strokeWidth="2.2"
+              stroke={isLight ? '#E93632' : accentHex}
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeDasharray="138.2"
               initial={{ strokeDashoffset: 138.2 }}
@@ -393,7 +395,9 @@ export default function RadialNav() {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.18 }}
             onClick={closeMenu}
             onContextMenu={(e) => e.preventDefault()}
-            className="pointer-events-auto fixed inset-0 z-50 bg-black/45 backdrop-blur-sm select-none"
+            className={`pointer-events-auto fixed inset-0 z-50 select-none backdrop-blur-sm ${
+              isLight ? 'bg-offwhite/65' : 'bg-black/45'
+            }`}
             style={{
               touchAction: 'none',
               WebkitUserSelect: 'none',
@@ -422,17 +426,17 @@ export default function RadialNav() {
                   cy={0}
                   r={radius}
                   fill="none"
-                  stroke="rgba(255,255,255,0.14)"
-                  strokeWidth="1"
-                  strokeDasharray="3 6"
+                  stroke={isLight ? 'rgba(23,23,23,0.28)' : 'rgba(255,255,255,0.14)'}
+                  strokeWidth={isLight ? '1.5' : '1'}
+                  strokeDasharray="4 6"
                 />
                 <circle
                   cx={0}
                   cy={0}
                   r={CANCEL_INNER_PX}
-                  fill="rgba(12,14,20,0.45)"
-                  stroke="rgba(255,255,255,0.18)"
-                  strokeWidth="1"
+                  fill={isLight ? 'rgba(255,240,181,0.72)' : 'rgba(12,14,20,0.45)'}
+                  stroke={isLight ? '#171717' : 'rgba(255,255,255,0.18)'}
+                  strokeWidth={isLight ? '1.5' : '1'}
                 />
                 {(activeNode || (openMode === 'hold' && pointerVec)) && (
                   <line
@@ -440,28 +444,48 @@ export default function RadialNav() {
                     y1={0}
                     x2={activeNode ? activeNode.x : pointerVec.dx}
                     y2={activeNode ? activeNode.y : pointerVec.dy}
-                    stroke={activeNode ? accentHex : 'rgba(255,255,255,0.3)'}
-                    strokeWidth={activeNode ? '2' : '1.25'}
+                    stroke={
+                      activeNode
+                        ? accentHex
+                        : isLight
+                          ? 'rgba(23,23,23,0.45)'
+                          : 'rgba(255,255,255,0.3)'
+                    }
+                    strokeWidth={activeNode ? '2.5' : '1.5'}
                     strokeLinecap="round"
                   />
                 )}
               </svg>
 
               {/* Center Hub Indicator */}
-              <div className="pointer-events-auto relative -left-5 -top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#0e1118]/80 text-white/75 shadow-lg backdrop-blur-xl">
+              <div
+                className={`pointer-events-auto relative -left-5 -top-5 flex h-10 w-10 items-center justify-center rounded-full shadow-lg ${
+                  isLight
+                    ? 'border-2 border-ink bg-butter text-ink shadow-[3px_3px_0px_#171717]'
+                    : 'border border-white/25 bg-[#0e1118]/80 text-white/75 backdrop-blur-xl'
+                }`}
+              >
                 {openMode === 'keyboard' ? (
                   <button
                     type="button"
                     onClick={closeMenu}
                     aria-label="Close navigation menu"
-                    className="flex h-full w-full items-center justify-center rounded-full hover:text-white focus:outline-none focus:ring-2 focus:ring-white/60"
+                    className={`flex h-full w-full items-center justify-center rounded-full focus:outline-none focus:ring-2 ${
+                      isLight ? 'focus:ring-cobalt' : 'hover:text-white focus:ring-white/60'
+                    }`}
                   >
-                    <X className="h-4 w-4" strokeWidth={1.8} />
+                    <X className="h-4 w-4" strokeWidth={2} />
                   </button>
                 ) : (
                   <span
                     className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: activeNode ? accentHex : 'rgba(255,255,255,0.45)' }}
+                    style={{
+                      backgroundColor: activeNode
+                        ? accentHex
+                        : isLight
+                          ? '#171717'
+                          : 'rgba(255,255,255,0.45)',
+                    }}
                   />
                 )}
               </div>
@@ -509,26 +533,38 @@ export default function RadialNav() {
                         }}
                         onClick={() => selectOption(opt)}
                         aria-current={currentRoute ? 'page' : undefined}
-                        className={`pointer-events-auto relative -left-6 -top-6 flex h-12 w-12 items-center justify-center rounded-full border backdrop-blur-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-white/60 ${
-                          active
-                            ? 'border-white/80 bg-white/25 text-white shadow-[0_0_28px_rgba(103,212,228,0.45)]'
-                            : currentRoute
-                              ? 'border-white/50 bg-white/15 text-white shadow-[0_10px_28px_rgba(0,0,0,0.55)]'
-                              : 'border-white/25 bg-[#0e1118]/80 text-ivory/85 shadow-[0_10px_28px_rgba(0,0,0,0.65)] hover:border-white/50 hover:text-white'
+                        className={`pointer-events-auto relative -left-6 -top-6 flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-150 focus:outline-none focus:ring-2 ${
+                          isLight
+                            ? active
+                              ? 'border-2 border-ink bg-cherry text-offwhite shadow-[4px_4px_0px_#171717] focus:ring-cobalt'
+                              : currentRoute
+                                ? 'border-2 border-ink bg-cobalt text-offwhite shadow-[4px_4px_0px_#171717] focus:ring-cobalt'
+                                : 'border-2 border-ink bg-offwhite text-ink shadow-[4px_4px_0px_#171717] hover:bg-butter focus:ring-cobalt'
+                            : active
+                              ? 'border border-white/80 bg-white/25 text-white shadow-[0_0_28px_rgba(103,212,228,0.45)] backdrop-blur-xl focus:ring-white/60'
+                              : currentRoute
+                                ? 'border border-white/50 bg-white/15 text-white shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur-xl focus:ring-white/60'
+                                : 'border border-white/25 bg-[#0e1118]/80 text-ivory/85 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-xl hover:border-white/50 hover:text-white focus:ring-white/60'
                         }`}
                       >
-                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={isLight ? 2.1 : 1.8} />
                         {currentRoute && (
                           <span
-                            className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-obsidian"
-                            style={{ backgroundColor: accentHex }}
+                            className={`absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ${
+                              isLight ? 'border border-ink bg-butter' : 'border border-obsidian'
+                            }`}
+                            style={!isLight ? { backgroundColor: accentHex } : undefined}
                           />
                         )}
                         <span
-                          className={`pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em] backdrop-blur-md transition ${
-                            active
-                              ? 'border-white/55 bg-white font-semibold text-obsidian shadow-lg'
-                              : 'border-white/15 bg-[#0d0f15]/85 text-ivory/90'
+                          className={`pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em] transition ${
+                            isLight
+                              ? active
+                                ? 'border-2 border-ink bg-butter font-bold text-ink shadow-[2px_2px_0px_#171717]'
+                                : 'border-2 border-ink bg-offwhite font-bold text-ink shadow-[2px_2px_0px_#171717]'
+                              : active
+                                ? 'border border-white/55 bg-white font-semibold text-obsidian shadow-lg backdrop-blur-md'
+                                : 'border border-white/15 bg-[#0d0f15]/85 text-ivory/90 backdrop-blur-md'
                           }`}
                         >
                           {opt.label}

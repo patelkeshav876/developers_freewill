@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { Loader2, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCommunity } from '../context/CommunityContext';
+import { useTheme } from '../context/ThemeContext';
+import ThemeSwitchPill from '../components/common/ThemeSwitchPill';
 import { TECH_SUGGESTIONS } from '../data/sampleProjects';
 
 const AVATAR_PRESETS = [
@@ -15,6 +17,7 @@ const AVATAR_PRESETS = [
 ];
 
 export default function JoinPage() {
+  const { isLight } = useTheme();
   const { user, login, register } = useAuth();
   const { fetchDevelopers } = useCommunity();
   const navigate = useNavigate();
@@ -96,8 +99,13 @@ export default function JoinPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pointer-events-auto relative z-10 flex min-h-screen items-center justify-center bg-obsidian/75 px-4 pb-28 pt-14"
+      className={`pointer-events-auto relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pb-28 pt-14 transition-colors duration-500 ${
+        isLight ? 'bg-offwhite/92 halftone-paper' : 'bg-obsidian/75'
+      }`}
     >
+      <div className="mb-4 flex w-full max-w-2xl justify-end">
+        <ThemeSwitchPill compact />
+      </div>
       <div className="w-full max-w-2xl rounded-[2rem] glass-panel-strong p-6 sm:p-10 shadow-glass">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
           <div>

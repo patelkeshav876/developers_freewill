@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import { MusicProvider, useMusic } from './context/MusicContext';
 import { AuthProvider } from './context/AuthContext';
 import { CommunityProvider } from './context/CommunityContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { usePlayerShortcuts } from './hooks/usePlayerShortcuts';
 import { useInvertedScroll } from './hooks/useInvertedScroll';
 import BackgroundStage from './components/background/BackgroundStage';
@@ -33,6 +34,7 @@ function ScrollToTop() {
 
 function AppShell() {
   const location = useLocation();
+  const { isLight } = useTheme();
   const { currentTrack, isPlaying, zenMode, backgroundMode, invertedScroll } = useMusic();
   usePlayerShortcuts();
   useInvertedScroll(invertedScroll);
@@ -40,7 +42,11 @@ function AppShell() {
   const isMusicFocused = location.pathname === '/' || location.pathname === '/music';
 
   return (
-    <div className="relative min-h-screen bg-obsidian text-ivory">
+    <div
+      className={`relative min-h-screen transition-colors duration-500 ${
+        isLight ? 'bg-offwhite text-ink' : 'bg-obsidian text-ivory'
+      }`}
+    >
       <ScrollToTop />
 
       {/* Persistent full-screen interactive 3D meadow + HD artwork background */}
@@ -91,12 +97,14 @@ function AppShell() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <MusicProvider>
-        <CommunityProvider>
-          <AppShell />
-        </CommunityProvider>
-      </MusicProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <MusicProvider>
+          <CommunityProvider>
+            <AppShell />
+          </CommunityProvider>
+        </MusicProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

@@ -17,7 +17,9 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { BACKGROUND_MODES, useMusic } from '../../context/MusicContext';
+import { useTheme } from '../../context/ThemeContext';
 import { formatTime } from '../../music/timeFormat';
+import ThemeSwitchPill from '../common/ThemeSwitchPill';
 import AudioVisualizer from './AudioVisualizer';
 import QueueDrawer from './QueueDrawer';
 import SpotifyConsole from './SpotifyConsole';
@@ -28,6 +30,7 @@ import SpotifyConsole from './SpotifyConsole';
  * serif/sans editorial hierarchy, and unified Local + Spotify playback.
  */
 export default function FullScreenPlayer({ showScrollCue = false, onExploreClick }) {
+  const { isLight } = useTheme();
   const {
     sourceMode,
     switchSourceMode,
@@ -110,30 +113,38 @@ export default function FullScreenPlayer({ showScrollCue = false, onExploreClick
         </motion.div>
 
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+          <ThemeSwitchPill compact />
+
           <button
             type="button"
             onClick={cycleBackgroundMode}
-            className="solid-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-white transition hover:border-white/35"
+            className={`solid-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+              isLight ? 'text-ink' : 'text-white hover:border-white/35'
+            }`}
             title="Switch interactive 3D background or HD artwork"
           >
-            <Sparkles className="h-3.5 w-3.5 text-ivory" />
+            <Sparkles className={`h-3.5 w-3.5 ${isLight ? 'text-cobalt' : 'text-ivory'}`} />
             <span>Atmosphere: {activeBgLabel}</span>
           </button>
 
           <button
             type="button"
             onClick={enterZenMode}
-            className="solid-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-white transition hover:border-white/35"
+            className={`solid-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+              isLight ? 'text-ink' : 'text-white hover:border-white/35'
+            }`}
             title="Hide UI to admire the full interactive meadow (Z)"
           >
             <EyeOff className="h-3.5 w-3.5" />
-            <span>Pure Meadow</span>
+            <span>{isLight ? 'Pure Canvas' : 'Pure Meadow'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setQueueOpen((prev) => !prev)}
-            className="flex items-center gap-2 rounded-full solid-pill px-4 py-1.5 text-xs font-medium text-white transition hover:border-white/35 lg:hidden"
+            className={`flex items-center gap-2 rounded-full solid-pill px-4 py-1.5 text-xs font-medium transition lg:hidden ${
+              isLight ? 'text-ink' : 'text-white hover:border-white/35'
+            }`}
             aria-expanded={queueOpen}
           >
             <ListMusic className="h-3.5 w-3.5" />
@@ -184,13 +195,29 @@ export default function FullScreenPlayer({ showScrollCue = false, onExploreClick
 
                   {/* Editorial Track Lockup */}
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/65">
+                    <p
+                      className={`font-mono text-[10px] font-bold uppercase tracking-[0.22em] ${
+                        isLight ? 'text-cobalt' : 'text-ivory/65'
+                      }`}
+                    >
                       {currentTrack?.album || 'FreeWill Session'}
                     </p>
-                    <h1 className="mt-1.5 line-clamp-2 font-display text-3xl font-bold uppercase leading-[0.94] tracking-tight text-white drop-shadow-[0_6px_22px_rgba(0,0,0,0.75)] sm:text-4xl">
+                    <h1
+                      className={`mt-1.5 line-clamp-2 text-3xl font-bold uppercase leading-[0.94] tracking-tight sm:text-4xl ${
+                        isLight
+                          ? 'font-poster text-ink'
+                          : 'font-display text-white drop-shadow-[0_6px_22px_rgba(0,0,0,0.75)]'
+                      }`}
+                    >
                       {currentTrack?.title}
                     </h1>
-                    <p className="mt-1.5 font-serif text-xl italic text-ivory/90 drop-shadow sm:text-2xl">
+                    <p
+                      className={`mt-1.5 text-xl italic sm:text-2xl ${
+                        isLight
+                          ? 'font-editorial font-bold text-cherry'
+                          : 'font-serif text-ivory/90 drop-shadow'
+                      }`}
+                    >
                       {currentTrack?.artist}
                     </p>
 
@@ -199,7 +226,11 @@ export default function FullScreenPlayer({ showScrollCue = false, onExploreClick
                         <button
                           type="button"
                           onClick={() => switchSourceMode('spotify-sdk')}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-ivory/85 transition hover:border-white/40 hover:bg-white/[0.12]"
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                            isLight
+                              ? 'border-2 border-ink bg-butter text-ink shadow-[2px_2px_0px_#171717] hover:bg-cream'
+                              : 'border border-white/20 bg-white/[0.06] text-ivory/85 hover:border-white/40 hover:bg-white/[0.12]'
+                          }`}
                         >
                           <Disc3 className="h-3 w-3 text-[#1ed760]" />
                           <span>Spotify Account</span>
@@ -209,7 +240,11 @@ export default function FullScreenPlayer({ showScrollCue = false, onExploreClick
                         <button
                           type="button"
                           onClick={() => switchSourceMode('spotify-embed')}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-ivory/85 transition hover:border-white/40 hover:bg-white/[0.12]"
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                            isLight
+                              ? 'border-2 border-ink bg-offwhite text-ink shadow-[2px_2px_0px_#171717] hover:bg-butter'
+                              : 'border border-white/20 bg-white/[0.06] text-ivory/85 hover:border-white/40 hover:bg-white/[0.12]'
+                          }`}
                         >
                           <Radio className="h-3 w-3 text-[#1ed760]" />
                           <span>Paste Spotify Link</span>

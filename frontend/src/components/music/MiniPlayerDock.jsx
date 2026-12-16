@@ -21,6 +21,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { BACKGROUND_MODES, useMusic } from '../../context/MusicContext';
+import { useTheme } from '../../context/ThemeContext';
 import { formatTime } from '../../music/timeFormat';
 import AudioVisualizer from './AudioVisualizer';
 import QueueDrawer from './QueueDrawer';
@@ -30,6 +31,7 @@ import QueueDrawer from './QueueDrawer';
  * Drag anywhere on the pill (or the grip handle) to reposition it across the screen.
  */
 export default function MiniPlayerDock() {
+  const { isLight } = useTheme();
   const location = useLocation();
   const [minimized, setMinimized] = useState(false);
   const boundsRef = useRef(null);
@@ -101,13 +103,21 @@ export default function MiniPlayerDock() {
               className="pointer-events-auto cursor-grab touch-none active:cursor-grabbing"
             >
               <div className="flex items-center gap-2 rounded-full solid-pill p-1 pr-2.5 shadow-2xl">
-                <GripVertical className="ml-1 h-3.5 w-3.5 shrink-0 text-ivory/40" />
+                <GripVertical
+                  className={`ml-1 h-3.5 w-3.5 shrink-0 ${
+                    isLight ? 'text-ink/50' : 'text-ivory/40'
+                  }`}
+                />
                 <button
                   type="button"
                   onPointerDownCapture={stopDragPropagation}
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="flex h-8 w-8 items-center justify-center rounded-full solid-lens text-white transition hover:border-white/50"
+                  className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+                    isLight
+                      ? 'border-2 border-ink bg-cherry text-offwhite hover:bg-tangerine hover:text-ink'
+                      : 'solid-lens text-white hover:border-white/50'
+                  }`}
                 >
                   {isPlaying ? (
                     <Pause className="h-3.5 w-3.5 fill-current" />
@@ -115,7 +125,11 @@ export default function MiniPlayerDock() {
                     <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                   )}
                 </button>
-                <div className="max-w-[115px] truncate text-[11px] font-semibold text-white">
+                <div
+                  className={`max-w-[115px] truncate text-[11px] font-bold ${
+                    isLight ? 'text-ink' : 'font-semibold text-white'
+                  }`}
+                >
                   {currentTrack?.title}
                 </div>
                 <button
@@ -124,7 +138,11 @@ export default function MiniPlayerDock() {
                   onClick={() => setMinimized(false)}
                   aria-label="Expand music bar"
                   title="Expand player"
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-ivory hover:bg-white/20"
+                  className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
+                    isLight
+                      ? 'border border-ink bg-offwhite text-ink hover:bg-butter'
+                      : 'bg-white/10 text-ivory hover:bg-white/20'
+                  }`}
                 >
                   <ChevronUp className="h-3.5 w-3.5" />
                 </button>
@@ -151,16 +169,28 @@ export default function MiniPlayerDock() {
                   onPointerDownCapture={stopDragPropagation}
                   className="mx-auto mb-1 hidden max-w-[88%] items-center gap-2 sm:flex"
                 >
-                  <span className="font-mono text-[9px] text-ivory/65">{formatTime(currentTime)}</span>
+                  <span
+                    className={`font-mono text-[9px] font-semibold ${
+                      isLight ? 'text-ink/75' : 'text-ivory/65'
+                    }`}
+                  >
+                    {formatTime(currentTime)}
+                  </span>
                   <div className="relative flex h-2.5 flex-1 items-center">
-                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/15">
+                    <div
+                      className={`h-[2px] w-full overflow-hidden rounded-full ${
+                        isLight ? 'bg-ink/20' : 'bg-white/15'
+                      }`}
+                    >
                       <div
                         className="h-full rounded-full transition-[width] duration-150"
                         style={{
                           width: `${progress}%`,
                           background: isSpotifySource
-                            ? 'linear-gradient(90deg, #1ed760, #ffffff)'
-                            : '#ffffff',
+                            ? 'linear-gradient(90deg, #1ed760, #304FC5)'
+                            : isLight
+                              ? '#E93632'
+                              : '#ffffff',
                         }}
                       />
                     </div>
@@ -175,14 +205,22 @@ export default function MiniPlayerDock() {
                       className="freewill-slider absolute inset-0 h-full w-full"
                     />
                   </div>
-                  <span className="font-mono text-[9px] text-ivory/65">{formatTime(duration)}</span>
+                  <span
+                    className={`font-mono text-[9px] font-semibold ${
+                      isLight ? 'text-ink/75' : 'text-ivory/65'
+                    }`}
+                  >
+                    {formatTime(duration)}
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
                   {/* Left: Drag Handle + Compact Cover + Track Info */}
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <GripVertical
-                      className="hidden h-3.5 w-3.5 shrink-0 text-ivory/35 sm:block"
+                      className={`hidden h-3.5 w-3.5 shrink-0 sm:block ${
+                        isLight ? 'text-ink/45' : 'text-ivory/35'
+                      }`}
                       aria-hidden="true"
                     />
 
@@ -195,23 +233,39 @@ export default function MiniPlayerDock() {
                       <img
                         src={currentTrack?.coverImage}
                         alt={currentTrack?.title}
-                        className={`h-8 w-8 rounded-full object-cover ring-1 ring-white/35 transition ${
-                          isPlaying ? 'scale-105' : ''
-                        }`}
+                        className={`h-8 w-8 rounded-full object-cover transition ${
+                          isLight ? 'border-2 border-ink' : 'ring-1 ring-white/35'
+                        } ${isPlaying ? 'scale-105' : ''}`}
                       />
                       <span
-                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-obsidian ${
-                          isPlaying ? 'animate-pulse' : ''
-                        }`}
-                        style={{ backgroundColor: isSpotifySource ? '#1ed760' : '#f5f6f8' }}
+                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border ${
+                          isLight ? 'border-ink' : 'border-obsidian'
+                        } ${isPlaying ? 'animate-pulse' : ''}`}
+                        style={{
+                          backgroundColor: isSpotifySource
+                            ? '#1ed760'
+                            : isLight
+                              ? '#E93632'
+                              : '#f5f6f8',
+                        }}
                       />
                     </Link>
 
                     <div className="min-w-0 max-w-[115px] sm:max-w-[140px]">
-                      <p className="truncate font-display text-xs font-bold leading-tight text-white">
+                      <p
+                        className={`truncate text-xs font-bold leading-tight ${
+                          isLight ? 'font-zine text-ink' : 'font-display text-white'
+                        }`}
+                      >
                         {currentTrack?.title}
                       </p>
-                      <p className="truncate font-serif italic text-[10px] leading-tight text-ivory/70">
+                      <p
+                        className={`truncate text-[10px] leading-tight ${
+                          isLight
+                            ? 'font-editorial italic text-ink/75'
+                            : 'font-serif italic text-ivory/70'
+                        }`}
+                      >
                         {currentTrack?.artist}
                       </p>
                     </div>
@@ -220,7 +274,9 @@ export default function MiniPlayerDock() {
                       <AudioVisualizer
                         analyserRef={analyserRef}
                         isPlaying={isPlaying}
-                        accentColor={isSpotifySource ? '#1ed760' : '#f5f6f8'}
+                        accentColor={
+                          isSpotifySource ? '#1ed760' : isLight ? '#304FC5' : '#f5f6f8'
+                        }
                         bars={10}
                         height={18}
                         compact
@@ -239,7 +295,13 @@ export default function MiniPlayerDock() {
                       aria-label="Toggle shuffle"
                       title="Shuffle (S)"
                       className={`hidden rounded-full p-1.5 transition sm:inline-flex ${
-                        isShuffle ? 'solid-lens text-white' : 'text-ivory/65 hover:text-white'
+                        isShuffle
+                          ? isLight
+                            ? 'border border-ink bg-butter text-ink'
+                            : 'solid-lens text-white'
+                          : isLight
+                            ? 'text-ink/70 hover:text-ink'
+                            : 'text-ivory/65 hover:text-white'
                       }`}
                     >
                       <Shuffle className="h-3 w-3" />
@@ -249,7 +311,11 @@ export default function MiniPlayerDock() {
                       type="button"
                       onClick={prevTrack}
                       aria-label="Previous track"
-                      className="rounded-full p-1.5 text-ivory/85 transition hover:bg-white/10 hover:text-white"
+                      className={`rounded-full p-1.5 transition ${
+                        isLight
+                          ? 'text-ink hover:bg-butter'
+                          : 'text-ivory/85 hover:bg-white/10 hover:text-white'
+                      }`}
                     >
                       <SkipBack className="h-3.5 w-3.5" />
                     </button>
@@ -260,7 +326,11 @@ export default function MiniPlayerDock() {
                       whileTap={{ scale: 0.94 }}
                       onClick={togglePlay}
                       aria-label={isPlaying ? 'Pause' : 'Play'}
-                      className="flex h-8 w-8 items-center justify-center rounded-full solid-lens text-white"
+                      className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                        isLight
+                          ? 'border-2 border-ink bg-cherry text-offwhite hover:bg-tangerine hover:text-ink'
+                          : 'solid-lens text-white'
+                      }`}
                     >
                       {isBuffering ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -275,7 +345,11 @@ export default function MiniPlayerDock() {
                       type="button"
                       onClick={nextTrack}
                       aria-label="Next track"
-                      className="rounded-full p-1.5 text-ivory/85 transition hover:bg-white/10 hover:text-white"
+                      className={`rounded-full p-1.5 transition ${
+                        isLight
+                          ? 'text-ink hover:bg-butter'
+                          : 'text-ivory/85 hover:bg-white/10 hover:text-white'
+                      }`}
                     >
                       <SkipForward className="h-3.5 w-3.5" />
                     </button>
@@ -287,8 +361,12 @@ export default function MiniPlayerDock() {
                       title={`Repeat: ${repeatMode} (R)`}
                       className={`hidden rounded-full p-1.5 transition sm:inline-flex ${
                         repeatMode !== 'off'
-                          ? 'solid-lens text-white'
-                          : 'text-ivory/65 hover:text-white'
+                          ? isLight
+                            ? 'border border-ink bg-butter text-ink'
+                            : 'solid-lens text-white'
+                          : isLight
+                            ? 'text-ink/70 hover:text-ink'
+                            : 'text-ivory/65 hover:text-white'
                       }`}
                     >
                       {repeatMode === 'one' ? (
@@ -309,7 +387,11 @@ export default function MiniPlayerDock() {
                         type="button"
                         onClick={toggleMute}
                         aria-label={isMuted ? 'Unmute' : 'Mute'}
-                        className="rounded-full p-1.5 text-ivory/75 transition hover:bg-white/10 hover:text-white"
+                        className={`rounded-full p-1.5 transition ${
+                          isLight
+                            ? 'text-ink hover:bg-butter'
+                            : 'text-ivory/75 hover:bg-white/10 hover:text-white'
+                        }`}
                       >
                         {isMuted || volume === 0 ? (
                           <VolumeX className="h-3.5 w-3.5" />
@@ -318,9 +400,13 @@ export default function MiniPlayerDock() {
                         )}
                       </button>
                       <div className="relative flex h-3 w-11 items-center">
-                        <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/20">
+                        <div
+                          className={`h-[3px] w-full overflow-hidden rounded-full ${
+                            isLight ? 'bg-ink/20' : 'bg-white/20'
+                          }`}
+                        >
                           <div
-                            className="h-full rounded-full bg-white"
+                            className={`h-full rounded-full ${isLight ? 'bg-cobalt' : 'bg-white'}`}
                             style={{ width: `${effectiveVolume * 100}%` }}
                           />
                         </div>
@@ -343,7 +429,11 @@ export default function MiniPlayerDock() {
                         onClick={() => spotifyEmbed.setEmbedDockExpanded((prev) => !prev)}
                         title="Toggle floating Spotify embed card"
                         aria-label="Toggle Spotify embed card"
-                        className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#1ed760] transition hover:bg-white/20"
+                        className={`flex h-7 w-7 items-center justify-center rounded-full border transition ${
+                          isLight
+                            ? 'border-ink bg-offwhite text-[#159947] hover:bg-butter'
+                            : 'border-white/20 bg-white/10 text-[#1ed760] hover:bg-white/20'
+                        }`}
                       >
                         <Radio className="h-3.5 w-3.5" />
                       </button>
@@ -354,7 +444,11 @@ export default function MiniPlayerDock() {
                       onClick={cycleScene}
                       title="Switch 3D background scene"
                       aria-label="Switch 3D background scene"
-                      className="hidden h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-ivory transition hover:bg-white/15 sm:inline-flex"
+                      className={`hidden h-7 w-7 items-center justify-center rounded-full border transition sm:inline-flex ${
+                        isLight
+                          ? 'border-ink bg-offwhite text-cobalt hover:bg-butter'
+                          : 'border-white/15 bg-white/5 text-ivory hover:bg-white/15'
+                      }`}
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                     </button>
@@ -364,7 +458,11 @@ export default function MiniPlayerDock() {
                       onClick={() => setQueueOpen(true)}
                       title="Open Audio Console (Local, Spotify Account & Playlist Links)"
                       aria-label="Open sound console"
-                      className="flex h-7 w-7 items-center justify-center rounded-full solid-lens text-white transition hover:border-white/50"
+                      className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
+                        isLight
+                          ? 'border-2 border-ink bg-cobalt text-offwhite hover:bg-ink'
+                          : 'solid-lens text-white hover:border-white/50'
+                      }`}
                     >
                       <ListMusic className="h-3.5 w-3.5" />
                     </button>
@@ -373,7 +471,11 @@ export default function MiniPlayerDock() {
                       to="/music"
                       title="Open Studio Stage"
                       aria-label="Open Studio Stage"
-                      className="hidden h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-ivory/85 transition hover:bg-white/15 hover:text-white sm:inline-flex"
+                      className={`hidden h-7 w-7 items-center justify-center rounded-full border transition sm:inline-flex ${
+                        isLight
+                          ? 'border-ink bg-offwhite text-ink hover:bg-butter'
+                          : 'border-white/15 bg-white/5 text-ivory/85 hover:bg-white/15 hover:text-white'
+                      }`}
                     >
                       <Maximize2 className="h-3 w-3" />
                     </Link>
@@ -383,7 +485,11 @@ export default function MiniPlayerDock() {
                       onClick={() => setMinimized(true)}
                       title="Minimize player"
                       aria-label="Minimize player"
-                      className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-ivory/80 transition hover:bg-white/15 hover:text-white"
+                      className={`flex h-7 w-7 items-center justify-center rounded-full border transition ${
+                        isLight
+                          ? 'border-ink bg-offwhite text-ink hover:bg-butter'
+                          : 'border-white/15 bg-white/5 text-ivory/80 hover:bg-white/15 hover:text-white'
+                      }`}
                     >
                       <ChevronDown className="h-3.5 w-3.5" />
                     </button>

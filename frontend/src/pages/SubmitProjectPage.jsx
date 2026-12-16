@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, ImagePlus, Loader2, Plus, Sparkles, Upload, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCommunity } from '../context/CommunityContext';
+import { useTheme } from '../context/ThemeContext';
+import ThemeSwitchPill from '../components/common/ThemeSwitchPill';
 import { PROJECT_CATEGORIES, TECH_SUGGESTIONS } from '../data/sampleProjects';
 import { validateProjectForm } from '../utils/validation';
 import ProjectCard from '../components/community/ProjectCard';
@@ -20,6 +22,7 @@ const PRESET_THUMBNAILS = [
 ];
 
 export default function SubmitProjectPage() {
+  const { isLight } = useTheme();
   const { user } = useAuth();
   const { createProject, backendConnected } = useCommunity();
 
@@ -228,20 +231,35 @@ export default function SubmitProjectPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pointer-events-auto relative z-10 min-h-screen bg-obsidian/75 px-4 pb-28 pt-12 sm:px-8 sm:pt-16"
+      className={`pointer-events-auto relative z-10 min-h-screen px-4 pb-28 pt-12 transition-colors duration-500 sm:px-8 sm:pt-16 ${
+        isLight ? 'bg-offwhite/92 halftone-paper text-ink' : 'bg-obsidian/75'
+      }`}
     >
       <div className="mx-auto max-w-7xl">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-auracyan/30 bg-auracyan/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-auracyan">
-            <Sparkles className="h-3.5 w-3.5" />
-            Submit Your Website
-          </span>
-          <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
-            Share Your Creation
-          </h1>
-          <p className="mt-1.5 text-xs text-silvermist sm:text-sm">
-            Publish your website, experiment, or tool to the FreeWill gallery. Validated URLs only.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] ${
+                isLight
+                  ? 'border-2 border-ink bg-butter text-ink shadow-[3px_3px_0px_#171717]'
+                  : 'border border-auracyan/30 bg-auracyan/10 text-auracyan'
+              }`}
+            >
+              <Sparkles className={`h-3.5 w-3.5 ${isLight ? 'text-cherry' : ''}`} />
+              Submit Your Website
+            </span>
+            <h1
+              className={`mt-3 text-3xl font-bold uppercase tracking-tight sm:text-5xl ${
+                isLight ? 'font-poster text-ink' : 'font-display text-white sm:text-4xl'
+              }`}
+            >
+              Share Your Creation
+            </h1>
+            <p className={`mt-1.5 text-xs sm:text-sm ${isLight ? 'font-medium text-ink/80' : 'text-silvermist'}`}>
+              Publish your website, experiment, or tool to the FreeWill gallery. Validated URLs only.
+            </p>
+          </div>
+          <ThemeSwitchPill compact />
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-12">

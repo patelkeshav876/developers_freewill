@@ -4,10 +4,13 @@ import { motion } from 'framer-motion';
 import { Code2, Edit3, Github, Globe, Heart, Loader2, Plus, Save, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCommunity } from '../context/CommunityContext';
+import { useTheme } from '../context/ThemeContext';
+import ThemeSwitchPill from '../components/common/ThemeSwitchPill';
 import ProjectCard from '../components/community/ProjectCard';
 import ProjectDetailModal from '../components/community/ProjectDetailModal';
 
 export default function ProfilePage() {
+  const { isLight } = useTheme();
   const { username } = useParams();
   const { user: authUser, updateProfile } = useAuth();
   const { getDeveloperByUsername, toggleLike, deleteProject, projects: allProjects, fetchDevelopers } =
@@ -103,15 +106,23 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="pointer-events-auto relative z-10 flex min-h-screen items-center justify-center bg-obsidian/75 pt-24">
-        <Loader2 className="h-8 w-8 animate-spin text-auracyan" />
+      <div
+        className={`pointer-events-auto relative z-10 flex min-h-screen items-center justify-center pt-24 ${
+          isLight ? 'bg-offwhite/92 halftone-paper text-cobalt' : 'bg-obsidian/75'
+        }`}
+      >
+        <Loader2 className={`h-8 w-8 animate-spin ${isLight ? 'text-cobalt' : 'text-auracyan'}`} />
       </div>
     );
   }
 
   if (error && !profile) {
     return (
-      <div className="pointer-events-auto relative z-10 flex min-h-screen items-center justify-center bg-obsidian/75 px-4 pt-24">
+      <div
+        className={`pointer-events-auto relative z-10 flex min-h-screen items-center justify-center px-4 pt-24 ${
+          isLight ? 'bg-offwhite/92 halftone-paper' : 'bg-obsidian/75'
+        }`}
+      >
         <div className="max-w-md rounded-3xl glass-panel p-8 text-center">
           <h1 className="font-display text-2xl font-bold text-white">Profile Not Found</h1>
           <p className="mt-2 text-sm text-silvermist">{error}</p>
@@ -131,9 +142,14 @@ export default function ProfilePage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pointer-events-auto relative z-10 min-h-screen bg-obsidian/75 px-4 pb-28 pt-12 sm:px-8 sm:pt-16"
+      className={`pointer-events-auto relative z-10 min-h-screen px-4 pb-28 pt-12 transition-colors duration-500 sm:px-8 sm:pt-16 ${
+        isLight ? 'bg-offwhite/92 halftone-paper' : 'bg-obsidian/75'
+      }`}
     >
       <div className="mx-auto max-w-7xl">
+        <div className="mb-4 flex justify-end">
+          <ThemeSwitchPill compact />
+        </div>
         {/* Profile Hero Card */}
         <div className="rounded-[2rem] glass-panel-strong p-6 sm:p-10">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
@@ -332,7 +348,11 @@ export default function ProfilePage() {
 
         {/* Submitted Projects */}
         <div className="mt-10">
-          <h2 className="font-display text-2xl font-bold text-white">
+          <h2
+            className={`text-2xl font-bold ${
+              isLight ? 'font-poster uppercase text-ink' : 'font-display text-white'
+            }`}
+          >
             Submitted Projects ({userProjects.length})
           </h2>
 

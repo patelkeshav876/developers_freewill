@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FolderCode, Headphones, Keyboard, Layers } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import ThemeSwitchPill from '../components/common/ThemeSwitchPill';
 import AboutSection from '../components/community/AboutSection';
 
 const SHORTCUTS = [
@@ -10,16 +12,24 @@ const SHORTCUTS = [
   { key: 'M', desc: 'Mute or unmute audio output' },
   { key: 'S / R', desc: 'Toggle shuffle or cycle repeat mode' },
   { key: 'Z', desc: 'Toggle distraction-free Zen Mode' },
+  { key: 'G / /', desc: 'Toggle floating radial navigation' },
 ];
 
 export default function AboutPage() {
+  const { isLight } = useTheme();
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pointer-events-auto relative z-10 min-h-screen bg-obsidian/70 pb-28"
+      className={`pointer-events-auto relative z-10 min-h-screen pb-28 transition-colors duration-500 ${
+        isLight ? 'bg-offwhite/92 halftone-paper text-ink' : 'bg-obsidian/70'
+      }`}
     >
+      <div className="mx-auto flex max-w-7xl justify-end px-4 pt-6 sm:px-8">
+        <ThemeSwitchPill compact />
+      </div>
       <AboutSection standalone />
 
       <section className="px-4 sm:px-8">
@@ -27,34 +37,50 @@ export default function AboutPage() {
           {/* Customizing Local Audio & Backgrounds */}
           <div className="rounded-3xl glass-panel p-7 sm:p-9">
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                <FolderCode className="h-5 w-5 text-auracyan" />
+              <div
+                className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                  isLight ? 'border-2 border-ink bg-butter' : 'border border-white/10 bg-white/5'
+                }`}
+              >
+                <FolderCode className={`h-5 w-5 ${isLight ? 'text-cobalt' : 'text-auracyan'}`} />
               </div>
-              <h2 className="font-display text-2xl font-bold text-white">
+              <h2
+                className={`text-2xl font-bold ${
+                  isLight ? 'font-poster uppercase text-ink' : 'font-display text-white'
+                }`}
+              >
                 Add Your Own Music &amp; Visuals
               </h2>
             </div>
-            <p className="text-sm leading-relaxed text-silvermist">
+            <p className={`text-sm leading-relaxed ${isLight ? 'text-ink/80' : 'text-silvermist'}`}>
               FreeWill is built to play your own original, licensed, or authorized audio files
               without external paid music APIs.
             </p>
-            <ul className="mt-5 space-y-3 text-sm text-ivory/90">
-              <li className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
-                <Headphones className="mt-0.5 h-4 w-4 shrink-0 text-auracyan" />
+            <ul className={`mt-5 space-y-3 text-sm ${isLight ? 'text-ink' : 'text-ivory/90'}`}>
+              <li
+                className={`flex items-start gap-3 rounded-2xl p-3.5 ${
+                  isLight ? 'border-2 border-ink bg-offwhite' : 'border border-white/10 bg-white/[0.03]'
+                }`}
+              >
+                <Headphones className={`mt-0.5 h-4 w-4 shrink-0 ${isLight ? 'text-cherry' : 'text-auracyan'}`} />
                 <span>
-                  Place audio tracks (<code className="text-auracyan">.mp3</code>,{' '}
-                  <code className="text-auracyan">.wav</code>,{' '}
-                  <code className="text-auracyan">.ogg</code>) in{' '}
-                  <code className="text-white">frontend/public/music/</code> and list them in{' '}
-                  <code className="text-white">frontend/src/data/musicConfig.js</code>.
+                  Place audio tracks (<code className={isLight ? 'font-bold text-cobalt' : 'text-auracyan'}>.mp3</code>,{' '}
+                  <code className={isLight ? 'font-bold text-cobalt' : 'text-auracyan'}>.wav</code>,{' '}
+                  <code className={isLight ? 'font-bold text-cobalt' : 'text-auracyan'}>.ogg</code>) in{' '}
+                  <code className="font-bold">frontend/public/music/</code> and list them in{' '}
+                  <code className="font-bold">frontend/src/data/musicConfig.js</code>.
                 </span>
               </li>
-              <li className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
-                <Layers className="mt-0.5 h-4 w-4 shrink-0 text-auraviolet" />
+              <li
+                className={`flex items-start gap-3 rounded-2xl p-3.5 ${
+                  isLight ? 'border-2 border-ink bg-offwhite' : 'border border-white/10 bg-white/[0.03]'
+                }`}
+              >
+                <Layers className={`mt-0.5 h-4 w-4 shrink-0 ${isLight ? 'text-tangerine' : 'text-auraviolet'}`} />
                 <span>
                   Drop HD background imagery into{' '}
-                  <code className="text-white">frontend/public/backgrounds/</code> or customize{' '}
-                  <code className="text-white">frontend/src/backgrounds/CustomBackgroundLayer.jsx</code>.
+                  <code className="font-bold">frontend/public/backgrounds/</code> or customize{' '}
+                  <code className="font-bold">frontend/src/backgrounds/CustomBackgroundLayer.jsx</code>.
                 </span>
               </li>
             </ul>
@@ -63,10 +89,18 @@ export default function AboutPage() {
           {/* Keyboard Controls */}
           <div className="rounded-3xl glass-panel p-7 sm:p-9">
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                <Keyboard className="h-5 w-5 text-auragold" />
+              <div
+                className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                  isLight ? 'border-2 border-ink bg-butter' : 'border border-white/10 bg-white/5'
+                }`}
+              >
+                <Keyboard className={`h-5 w-5 ${isLight ? 'text-cherry' : 'text-auragold'}`} />
               </div>
-              <h2 className="font-display text-2xl font-bold text-white">
+              <h2
+                className={`text-2xl font-bold ${
+                  isLight ? 'font-poster uppercase text-ink' : 'font-display text-white'
+                }`}
+              >
                 Keyboard Shortcuts
               </h2>
             </div>
@@ -74,12 +108,22 @@ export default function AboutPage() {
               {SHORTCUTS.map((item) => (
                 <div
                   key={item.key}
-                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-3.5"
+                  className={`flex flex-col justify-between rounded-2xl p-3.5 ${
+                    isLight ? 'border-2 border-ink bg-offwhite' : 'border border-white/10 bg-white/[0.03]'
+                  }`}
                 >
-                  <kbd className="w-fit rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-xs text-white">
+                  <kbd
+                    className={`w-fit rounded-lg px-2.5 py-1 font-mono text-xs font-bold ${
+                      isLight
+                        ? 'border-2 border-ink bg-butter text-ink'
+                        : 'border border-white/15 bg-white/10 text-white'
+                    }`}
+                  >
                     {item.key}
                   </kbd>
-                  <p className="mt-2 text-xs text-silvermist">{item.desc}</p>
+                  <p className={`mt-2 text-xs ${isLight ? 'text-ink/80' : 'text-silvermist'}`}>
+                    {item.desc}
+                  </p>
                 </div>
               ))}
             </div>
@@ -87,13 +131,21 @@ export default function AboutPage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/music"
-                className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-obsidian transition hover:bg-ivory"
+                className={`rounded-full px-5 py-2.5 text-xs font-bold transition ${
+                  isLight
+                    ? 'border-2 border-ink bg-cobalt text-offwhite shadow-[3px_3px_0px_#171717] hover:bg-ink'
+                    : 'bg-white font-semibold text-obsidian hover:bg-ivory'
+                }`}
               >
                 Open Music Stage
               </Link>
               <Link
                 to="/explore"
-                className="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10"
+                className={`rounded-full px-5 py-2.5 text-xs font-bold transition ${
+                  isLight
+                    ? 'border-2 border-ink bg-butter text-ink shadow-[3px_3px_0px_#171717] hover:bg-cream'
+                    : 'border border-white/15 bg-white/5 font-semibold text-white hover:bg-white/10'
+                }`}
               >
                 Explore Community
               </Link>
