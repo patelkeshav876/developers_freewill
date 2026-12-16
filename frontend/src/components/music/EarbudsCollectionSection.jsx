@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useState } from 'react';
+import { Component, Suspense, lazy, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Disc3, Headphones, Sparkles } from 'lucide-react';
 import { EARBUD_CASES } from '../../data/earbudsPlaylists';
@@ -35,6 +35,9 @@ export default function EarbudsCollectionSection() {
   const [selectedCase, setSelectedCase] = useState(null);
   const [hoveredCaseId, setHoveredCaseId] = useState(null);
   const [webglFailed, setWebglFailed] = useState(false);
+
+  const handleSelectCase = useCallback((item) => setSelectedCase(item), []);
+  const handleWebGLError = useCallback(() => setWebglFailed(true), []);
 
   const hoveredCase = EARBUD_CASES.find((c) => c.id === hoveredCaseId);
 
@@ -159,9 +162,9 @@ export default function EarbudsCollectionSection() {
                     selectedCaseId={selectedCase?.id || null}
                     hoveredCaseId={hoveredCaseId}
                     onHoverCase={setHoveredCaseId}
-                    onSelectCase={(item) => setSelectedCase(item)}
+                    onSelectCase={handleSelectCase}
                     isLight={isLight}
-                    onWebGLError={() => setWebglFailed(true)}
+                    onWebGLError={handleWebGLError}
                   />
                 </Suspense>
               </StageBoundary>

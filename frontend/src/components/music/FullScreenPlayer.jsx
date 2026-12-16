@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  BatteryCharging,
   ChevronDown,
   Disc3,
   EyeOff,
   Headphones,
+  Heart,
   ListMusic,
   Loader2,
   Pause,
@@ -19,21 +19,15 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
-  Wifi,
 } from 'lucide-react';
 import { BACKGROUND_MODES, useMusic } from '../../context/MusicContext';
 import { useTheme } from '../../context/ThemeContext';
 import { formatTime } from '../../music/timeFormat';
-import ThemeSwitchPill from '../common/ThemeSwitchPill';
 import SpotifyConsole from './SpotifyConsole';
 
 const SYMMETRIC_BAR_WEIGHTS = [0.28, 0.45, 0.68, 0.42, 0.92, 0.58, 1.0, 0.62, 0.88, 0.44, 0.7, 0.46, 0.28];
 
-/**
- * Symmetrical pill-bar equalizer inspired by the olive vinyl sleeve aesthetic.
- * Reads live WebAudio frequencies when local audio plays, or pulses smoothly otherwise.
- */
-function SymmetricalWave({ analyserRef, isPlaying }) {
+function SymmetricalWave({ analyserRef, isPlaying, isLight }) {
   const [levels, setLevels] = useState(SYMMETRIC_BAR_WEIGHTS);
 
   useEffect(() => {
@@ -73,12 +67,14 @@ function SymmetricalWave({ analyserRef, isPlaying }) {
   }, [analyserRef, isPlaying]);
 
   return (
-    <div className="flex h-16 items-center justify-center gap-1.5" aria-hidden="true">
+    <div className="flex h-12 items-center justify-center gap-1.5" aria-hidden="true">
       {levels.map((lvl, idx) => (
         <span
           key={idx}
-          className="w-[3.5px] rounded-full bg-white/90 transition-[height] duration-100"
-          style={{ height: `${Math.round(12 + lvl * 42)}px` }}
+          className={`w-[3px] rounded-full transition-[height] duration-100 ${
+            isLight ? 'bg-ink/75' : 'bg-white/85'
+          }`}
+          style={{ height: `${Math.round(8 + lvl * 30)}px` }}
         />
       ))}
     </div>
@@ -86,12 +82,14 @@ function SymmetricalWave({ analyserRef, isPlaying }) {
 }
 
 /**
- * Dedicated `/music` Stage matching the Olive Vinyl Sleeve aesthetic from Reference #2
- * alongside unified Local Audio, Spotify OAuth SDK, Spotify Embed, and 3D Scenes.
+ * Dedicated `/music` Turntable Stage inspired by Screenshot 2:
+ * Large brushed-aluminum/titanium square plinth, oversized grooved rotating vinyl circle
+ * with fitted spinning inner album artwork, articulating tonearm, and physical Off/On switch.
  */
 export default function FullScreenPlayer({ onScrollToEarbuds }) {
   const { isLight } = useTheme();
   const [showConsole, setShowConsole] = useState(false);
+  const [likedTrack, setLikedTrack] = useState(false);
 
   const {
     sourceMode,
@@ -138,56 +136,40 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
     BACKGROUND_MODES.find((m) => m.id === backgroundMode)?.label || 'Auto (Track Sync)';
   const activePlaylist =
     playlists.find((p) => p.id === activePlaylistId) || {
-      name: 'FreeWill Playlist',
-      description:
-        'A quiet space where sound, rhythm, and code meet — every song a chapter in uninterrupted flow.',
+      name: 'FreeWill Session',
+      description: 'Hi-res interactive studio soundscape.',
     };
-
-  const flowPercent = duration > 0 ? Math.max(8, Math.round(progress)) : isPlaying ? 82 : 64;
 
   return (
     <section
-      aria-label="FreeWill Olive Vinyl Music Stage"
-      className="pointer-events-none relative flex min-h-screen w-full flex-col justify-between px-4 pb-10 pt-7 sm:px-8 sm:pt-9 lg:px-14"
+      aria-label="FreeWill Turntable Music Stage"
+      className="pointer-events-none relative flex min-h-screen w-full flex-col justify-between px-4 pb-10 pt-20 sm:px-8 sm:pt-24 lg:px-14"
     >
       {/* Top Hardware Telemetry & Environment Bar */}
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`pointer-events-auto flex items-center gap-3 rounded-full solid-pill px-4 py-1.5 text-xs ${
-            isLight ? 'text-ink' : 'text-ivory'
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2.5">
+        <div
+          className={`pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs ${
+            isLight
+              ? 'border-2 border-ink bg-butter font-bold text-ink shadow-[3px_3px_0px_#171717]'
+              : 'solid-pill text-ivory'
           }`}
         >
           <span
             className={`h-2 w-2 rounded-full ${isPlaying ? 'animate-pulse' : ''}`}
-            style={{
-              backgroundColor: isSpotifySource ? '#1ed760' : '#8da873',
-            }}
+            style={{ backgroundColor: isSpotifySource ? '#1ed760' : isLight ? '#E93632' : '#67d4e4' }}
           />
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
-            {sourceMode === 'spotify-sdk'
-              ? 'SPOTIFY SDK'
-              : sourceMode === 'spotify-embed'
-                ? 'SPOTIFY LINK'
-                : 'STUDIO VINYL'}
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
+            {activePlaylist.name} // {sourceMode === 'spotify-sdk' ? 'SPOTIFY' : sourceMode === 'spotify-embed' ? 'LINK' : 'HQ STUDIO'}
           </span>
-          <span className="hidden opacity-30 sm:inline">|</span>
-          <span className="hidden font-serif text-sm italic opacity-85 sm:inline">
-            {currentTrack?.mood || 'Uninterrupted Flow'}
-          </span>
-        </motion.div>
+        </div>
 
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          <ThemeSwitchPill compact />
-
           <button
             type="button"
             onClick={cycleBackgroundMode}
-            className={`solid-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition ${
-              isLight ? 'text-ink' : 'text-white hover:border-white/35'
+            className={`solid-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              isLight ? 'font-bold text-ink' : 'text-white hover:border-white/35'
             }`}
-            title="Switch interactive 3D background or HD artwork"
           >
             <Sparkles className={`h-3.5 w-3.5 ${isLight ? 'text-cobalt' : 'text-ivory'}`} />
             <span>Scene: {activeBgLabel}</span>
@@ -196,10 +178,10 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
           <button
             type="button"
             onClick={enterZenMode}
-            className={`solid-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition ${
-              isLight ? 'text-ink' : 'text-white hover:border-white/35'
+            className={`solid-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              isLight ? 'font-bold text-ink' : 'text-white hover:border-white/35'
             }`}
-            title="Hide UI to admire the full interactive meadow (Z)"
+            title="Hide UI to admire the full interactive canvas (Z)"
           >
             <EyeOff className="h-3.5 w-3.5" />
             <span>{isLight ? 'Pure Canvas' : 'Pure Meadow'}</span>
@@ -214,8 +196,8 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
                 setQueueOpen((prev) => !prev);
               }
             }}
-            className={`solid-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition ${
-              isLight ? 'text-ink' : 'text-white hover:border-white/35'
+            className={`solid-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              isLight ? 'font-bold text-ink' : 'text-white hover:border-white/35'
             }`}
             aria-expanded={queueOpen || showConsole}
           >
@@ -225,282 +207,490 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
         </div>
       </div>
 
-      {/* Main Olive Tactile Vinyl Canvas Stage (Screenshot 2 Composition) */}
-      <div className="mx-auto my-auto w-full max-w-6xl py-6">
-        <div className={`grid items-center gap-7 ${showConsole ? 'lg:grid-cols-[1.2fr_0.8fr]' : ''}`}>
+      {/* Main Brushed Metal Turntable Deck Stage (Screenshot 2 Layout) */}
+      <div className="mx-auto my-auto w-full max-w-6xl py-5">
+        <div
+          className={`grid items-center gap-8 ${
+            showConsole ? 'lg:grid-cols-[1.15fr_0.85fr]' : 'lg:grid-cols-12'
+          }`}
+        >
+          {/* LEFT / CENTER: Giant Square Brushed-Aluminum Turntable Console */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className={`pointer-events-auto olive-fabric-canvas relative overflow-hidden rounded-[2.25rem] p-6 text-white sm:p-9 lg:p-11 ${
-              isLight
-                ? 'border-[3px] border-ink shadow-[10px_10px_0px_#171717]'
-                : 'border border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.75)]'
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className={`pointer-events-auto flex flex-col items-center ${
+              showConsole ? '' : 'lg:col-span-6 lg:items-end'
             }`}
           >
-            {/* Top Status Strip matching Reference #2 */}
-            <div className="mb-8 flex items-center justify-between text-white/90">
-              <div className="flex items-center gap-2">
-                <span className="flex items-end gap-[2px]" aria-hidden="true">
-                  <span className="h-1.5 w-[2.5px] rounded-sm bg-white/85" />
-                  <span className="h-2 w-[2.5px] rounded-sm bg-white/85" />
-                  <span className="h-2.5 w-[2.5px] rounded-sm bg-white/85" />
-                  <span className="h-3.5 w-[2.5px] rounded-sm bg-white/45" />
-                </span>
-                <Wifi className="h-4 w-4" />
+            {/* Square Brushed Metal Turntable Plinth */}
+            <div
+              className={`relative flex aspect-square w-full max-w-[380px] items-center justify-center rounded-[2.2rem] p-5 sm:max-w-[420px] ${
+                isLight
+                  ? 'border-[3px] border-ink bg-[linear-gradient(145deg,#e4e6ea_0%,#cfd2d8_55%,#bdc1c9_100%)] shadow-[10px_10px_0px_#171717]'
+                  : 'border border-white/20 bg-[linear-gradient(145deg,#252831_0%,#161920_55%,#0f1116_100%)] shadow-[0_32px_90px_rgba(0,0,0,0.8)]'
+              }`}
+            >
+              {/* Subtle Etched Metallic Grain Sheen */}
+              <div
+                className="pointer-events-none absolute inset-0 rounded-[2.2rem] opacity-25"
+                style={{
+                  backgroundImage:
+                    'repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 1px, transparent 1px, transparent 3px)',
+                }}
+              />
+
+              {/* Top-Left Etched FreeWill Crest */}
+              <div
+                className={`pointer-events-none absolute left-5 top-5 flex h-7 w-7 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${
+                  isLight ? 'border-black/25 text-black/45' : 'border-white/20 text-white/45'
+                }`}
+              >
+                FW
               </div>
 
-              <span className="font-mono text-sm font-bold tracking-[0.14em] text-white">
-                {formatTime(currentTime)}
-              </span>
-
-              <div className="flex items-center gap-1.5 font-mono text-xs font-semibold">
-                <span>{flowPercent}%</span>
-                <BatteryCharging className="h-4 w-4" />
-              </div>
-            </div>
-
-            {audioError && (
-              <div className="mb-5 rounded-2xl border border-amber-300/40 bg-black/30 px-4 py-2.5 text-xs text-amber-100">
-                {audioError}
-              </div>
-            )}
-
-            {/* Main Dual-Column Vinyl Sleeve Composition */}
-            <div className="grid items-center gap-9 md:grid-cols-12">
-              {/* LEFT: Recessed Matte Olive Player Box + Half-Protruding Vinyl Disc */}
-              <div className="relative flex justify-center md:col-span-6">
-                <div className="relative w-full max-w-[330px]">
-                  {/* Protruding Spinning Vinyl Record behind the artwork box */}
+              {/* LARGE Rotating Vinyl Circle + Fitted Inner Album Artwork */}
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={isPlaying ? 'Pause record' : 'Spin record'}
+                className="group relative flex h-[86%] w-[86%] items-center justify-center rounded-full bg-[#0c0d10] shadow-[inset_0_4px_14px_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.55)] ring-4 ring-black/20 focus:outline-none"
+              >
+                {/* Rotating Assembly: Grooves + Fitted Center Artwork */}
+                <div
+                  className="animate-vinyl-slow relative flex h-full w-full items-center justify-center rounded-full"
+                  style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}
+                >
+                  {/* Concentric Vinyl Grooves */}
                   <div
-                    className={`pointer-events-none absolute -right-11 top-4 z-0 h-44 w-44 rounded-full border border-white/15 bg-[radial-gradient(circle_at_center,#f5f6f8_0%,#f5f6f8_14%,#141618_16%,#24272a_44%,#121316_74%,#0b0c0e_100%)] shadow-2xl transition-transform duration-700 sm:-right-14 sm:h-52 sm:w-52 ${
-                      isPlaying ? 'animate-vinyl-slow' : ''
+                    className="absolute inset-0 rounded-full"
+                    style={{
+                      background:
+                        'repeating-radial-gradient(circle at center, #0d0e11 0px, #0d0e11 3px, #1d2026 4px, #0b0c0f 6px)',
+                    }}
+                  />
+                  {/* Diagonal Vinyl Specular Light Cones */}
+                  <div
+                    className="pointer-events-none absolute inset-0 rounded-full opacity-35"
+                    style={{
+                      background:
+                        'conic-gradient(from 35deg, transparent 0deg, rgba(255,255,255,0.35) 28deg, transparent 62deg, transparent 180deg, rgba(255,255,255,0.28) 210deg, transparent 245deg)',
+                    }}
+                  />
+
+                  {/* Large Fitted Inner Circular Artwork */}
+                  <div className="relative z-10 h-[58%] w-[58%] overflow-hidden rounded-full border-2 border-black/80 bg-[#14161a] shadow-[0_0_24px_rgba(0,0,0,0.75)]">
+                    <img
+                      src={currentTrack?.coverImage}
+                      alt={`${currentTrack?.title} vinyl label`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  {/* Brushed Center Spindle Pin */}
+                  <div className="absolute z-20 h-4 w-4 rounded-full border border-black/60 bg-[radial-gradient(circle_at_35%_35%,#ffffff,#8f949e)] shadow" />
+                </div>
+              </button>
+
+              {/* Articulating Tonearm Assembly (Top-Right Gimbal -> Drops onto Vinyl on Play) */}
+              <div
+                className="pointer-events-none absolute right-4 top-4 z-30 h-56 w-20 sm:h-64"
+                aria-hidden="true"
+              >
+                {/* Pivot Base Socket */}
+                <div
+                  className={`absolute right-2 top-2 flex h-12 w-12 items-center justify-center rounded-full border shadow-lg ${
+                    isLight
+                      ? 'border-black/25 bg-[radial-gradient(circle,#26282e,#0f1014)]'
+                      : 'border-white/20 bg-[radial-gradient(circle,#363a44,#101218)]'
+                  }`}
+                >
+                  <div className="h-6 w-6 rounded-full bg-[linear-gradient(135deg,#e5e7eb,#6b7280)] shadow-inner" />
+                </div>
+
+                {/* Pivoting Metallic Arm + Headshell Stylus */}
+                <div
+                  className="absolute right-[30px] top-[28px] origin-top transition-transform duration-700 ease-out"
+                  style={{
+                    transform: isPlaying ? 'rotate(24deg)' : 'rotate(-6deg)',
+                  }}
+                >
+                  {/* Counterweight cylinder behind pivot */}
+                  <div className="mx-auto -mt-5 h-5 w-4 rounded-sm border border-black/35 bg-[linear-gradient(90deg,#9ca3af,#f3f4f6,#6b7280)] shadow" />
+                  {/* Arm rod */}
+                  <div className="mx-auto h-40 w-[4px] rounded-full bg-[linear-gradient(90deg,#9ca3af,#ffffff,#6b7280)] shadow-[2px_4px_8px_rgba(0,0,0,0.45)] sm:h-48" />
+                  {/* Cartridge Headshell */}
+                  <div className="mx-auto -mt-1 flex h-6 w-3.5 rotate-[14deg] flex-col items-center justify-end rounded-sm border border-black/40 bg-[#1a1c22] pb-1 shadow-md">
+                    <span className="h-1 w-1 rounded-full bg-white" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom-Left Hardware On/Off Toggle Lever */}
+              <button
+                type="button"
+                onClick={togglePlay}
+                title={isPlaying ? 'Switch Turntable OFF' : 'Switch Turntable ON'}
+                aria-label="Toggle turntable power"
+                className="absolute bottom-4 left-5 z-20 flex flex-col items-center gap-1"
+              >
+                <div
+                  className={`flex h-9 w-5 flex-col items-center justify-between rounded-full border p-0.5 shadow-inner ${
+                    isLight ? 'border-black/30 bg-black/15' : 'border-white/20 bg-black/50'
+                  }`}
+                >
+                  <span
+                    className={`h-4 w-3.5 rounded-full transition-transform duration-300 ${
+                      isPlaying ? 'translate-y-3.5 bg-[#1ed760]' : 'translate-y-0 bg-[#18191f]'
                     }`}
-                    aria-hidden="true"
-                  >
-                    <div className="absolute inset-5 rounded-full border border-white/10" />
-                    <div className="absolute inset-9 rounded-full border border-white/10" />
-                    <div className="absolute inset-14 rounded-full border border-white/10" />
-                  </div>
-
-                  {/* Recessed Matte Olive Card holding Square Cover + Scrubber + Transport */}
-                  <div className="relative z-10 rounded-[1.75rem] border border-white/15 bg-[#4d5942]/95 p-4 shadow-[inset_0_2px_12px_rgba(0,0,0,0.28),0_22px_48px_rgba(0,0,0,0.42)] backdrop-blur-sm">
-                    <div className="overflow-hidden rounded-2xl border border-black/25 bg-[#20261c] shadow-lg">
-                      <img
-                        src={currentTrack?.coverImage}
-                        alt={`${currentTrack?.title} artwork`}
-                        className="aspect-square w-full object-cover transition-transform duration-700"
-                      />
-                    </div>
-
-                    {/* White Scrubber Rail with Glowing Dot */}
-                    <div className="mt-4">
-                      <div className="relative flex h-4 items-center">
-                        <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/30">
-                          <div
-                            className="h-full rounded-full bg-white transition-[width] duration-150"
-                            style={{ width: `${progress}%` }}
-                          />
-                        </div>
-                        <input
-                          type="range"
-                          min={0}
-                          max={duration || 100}
-                          step={0.5}
-                          value={currentTime}
-                          onChange={(e) => seekTo(parseFloat(e.target.value))}
-                          aria-label="Seek track position"
-                          className="freewill-slider absolute inset-0 h-full w-full"
-                        />
-                      </div>
-                      <div className="flex justify-between font-mono text-[10px] text-white/75">
-                        <span>{formatTime(currentTime)}</span>
-                        <span>{formatTime(duration)}</span>
-                      </div>
-                    </div>
-
-                    {/* Crisp White Transport Controls */}
-                    <div className="mt-2 flex items-center justify-between gap-2 px-1">
-                      <button
-                        type="button"
-                        onClick={toggleShuffle}
-                        aria-label="Toggle shuffle"
-                        title="Shuffle (S)"
-                        className={`rounded-full p-2 transition ${
-                          isShuffle
-                            ? 'bg-white/25 text-white'
-                            : 'text-white/75 hover:bg-white/10 hover:text-white'
-                        }`}
-                      >
-                        <Shuffle className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={prevTrack}
-                        aria-label="Previous track"
-                        className="rounded-full p-2 text-white/85 transition hover:bg-white/10 hover:text-white"
-                      >
-                        <SkipBack className="h-5 w-5 fill-current" />
-                      </button>
-
-                      <motion.button
-                        type="button"
-                        whileHover={{ scale: 1.07 }}
-                        whileTap={{ scale: 0.93 }}
-                        onClick={togglePlay}
-                        aria-label={isPlaying ? 'Pause' : 'Play'}
-                        className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#3d4733] shadow-lg transition hover:bg-cream"
-                      >
-                        {isBuffering ? (
-                          <Loader2 className="h-5 w-5 animate-spin" />
-                        ) : isPlaying ? (
-                          <Pause className="h-5 w-5 fill-current" />
-                        ) : (
-                          <Play className="ml-0.5 h-5 w-5 fill-current" />
-                        )}
-                      </motion.button>
-
-                      <button
-                        type="button"
-                        onClick={nextTrack}
-                        aria-label="Next track"
-                        className="rounded-full p-2 text-white/85 transition hover:bg-white/10 hover:text-white"
-                      >
-                        <SkipForward className="h-5 w-5 fill-current" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={cycleRepeat}
-                        aria-label={`Repeat mode: ${repeatMode}`}
-                        title={`Repeat: ${repeatMode} (R)`}
-                        className={`rounded-full p-2 transition ${
-                          repeatMode !== 'off'
-                            ? 'bg-white/25 text-white'
-                            : 'text-white/75 hover:bg-white/10 hover:text-white'
-                        }`}
-                      >
-                        {repeatMode === 'one' ? (
-                          <Repeat1 className="h-4 w-4" />
-                        ) : (
-                          <Repeat className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
+                  />
                 </div>
-              </div>
+                <span
+                  className={`font-mono text-[8px] font-bold uppercase tracking-wider ${
+                    isLight ? 'text-black/60' : 'text-white/55'
+                  }`}
+                >
+                  {isPlaying ? 'ON' : 'OFF'}
+                </span>
+              </button>
 
-              {/* RIGHT: Calligraphic Playlist/Track Title + Symmetrical Waveform + Liner Note */}
-              <div className="flex flex-col items-center text-center md:col-span-6">
-                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/70">
-                  {activePlaylist.name} // {currentTrack?.album || 'FreeWill Session'}
-                </p>
-
-                <h1 className="relative mt-2 font-editorial text-4xl font-semibold italic leading-[1.05] text-white sm:text-5xl">
-                  {currentTrack?.title}
-                  <span className="ml-1.5 inline-block align-top text-lg not-italic text-white/90">
-                    ✦
-                  </span>
-                </h1>
-
-                <p className="mt-1 font-serif text-lg italic text-white/80">
-                  {currentTrack?.artist}
-                </p>
-
-                {/* Centered Symmetrical Pill Waveform */}
-                <div className="my-5 w-full">
-                  <SymmetricalWave analyserRef={analyserRef} isPlaying={isPlaying} />
+              {/* Bottom-Right Pitch / Mute Hardware Slider */}
+              <button
+                type="button"
+                onClick={toggleMute}
+                title={isMuted ? 'Unmute audio' : 'Mute audio'}
+                aria-label="Toggle sound mute"
+                className="absolute bottom-4 right-5 z-20 flex flex-col items-center gap-1"
+              >
+                <div
+                  className={`flex h-9 w-5 flex-col items-center justify-center rounded-md border p-0.5 shadow-inner ${
+                    isLight ? 'border-black/25 bg-black/15' : 'border-white/20 bg-black/50'
+                  }`}
+                >
+                  <span
+                    className={`h-3.5 w-3.5 rounded-sm transition-transform ${
+                      isMuted ? 'translate-y-2 bg-cherry' : '-translate-y-2 bg-[#18191f]'
+                    }`}
+                  />
                 </div>
-
-                {/* Poetic Liner Note matching Reference #2 */}
-                <p className="max-w-sm font-serif text-sm italic leading-relaxed text-white/85">
-                  &ldquo;{activePlaylist.description} Every song is a quiet chapter in the developer
-                  flow.&rdquo;
-                </p>
-
-                {/* Volume & Source Quick Controls */}
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                  <div className="flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5">
-                    <button
-                      type="button"
-                      onClick={toggleMute}
-                      aria-label={isMuted ? 'Unmute' : 'Mute'}
-                      className="text-white/85 hover:text-white"
-                    >
-                      {isMuted || volume === 0 ? (
-                        <VolumeX className="h-3.5 w-3.5" />
-                      ) : (
-                        <Volume2 className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                    <div className="relative flex h-3 w-20 items-center">
-                      <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/25">
-                        <div
-                          className="h-full rounded-full bg-white"
-                          style={{ width: `${effectiveVolume * 100}%` }}
-                        />
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={1}
-                        step={0.01}
-                        value={effectiveVolume}
-                        onChange={(e) => setVolumeLevel(parseFloat(e.target.value))}
-                        aria-label="Volume"
-                        className="freewill-slider absolute inset-0 h-full w-full"
-                      />
-                    </div>
-                  </div>
-
-                  {sourceMode !== 'spotify-sdk' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        switchSourceMode('spotify-sdk');
-                        setShowConsole(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white/90 transition hover:bg-white/15"
-                    >
-                      <Disc3 className="h-3.5 w-3.5 text-[#1ed760]" />
-                      <span>Spotify Account</span>
-                    </button>
-                  )}
-
-                  {sourceMode !== 'spotify-embed' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        switchSourceMode('spotify-embed');
-                        setShowConsole(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white/90 transition hover:bg-white/15"
-                    >
-                      <Radio className="h-3.5 w-3.5 text-[#1ed760]" />
-                      <span>Paste Link</span>
-                    </button>
-                  )}
-                </div>
-              </div>
+                <span
+                  className={`font-mono text-[8px] font-bold uppercase ${
+                    isLight ? 'text-black/60' : 'text-white/55'
+                  }`}
+                >
+                  {isMuted ? 'MUTE' : 'HI-FI'}
+                </span>
+              </button>
             </div>
           </motion.div>
 
-          {/* Toggleable Studio & Spotify Console */}
-          <AnimatePresence>
-            {showConsole && (
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.25 }}
-                className="pointer-events-auto hidden h-[520px] flex-col rounded-[2rem] liquid-glass p-5 lg:flex"
+          {/* RIGHT COLUMN: Clean Metadata, HQ Badges, Controls & Toggleable Console */}
+          <div className={showConsole ? '' : 'lg:col-span-6'}>
+            <div
+              className={`pointer-events-auto rounded-[2rem] p-6 sm:p-8 ${
+                isLight
+                  ? 'border-[3px] border-ink bg-offwhite text-ink shadow-[8px_8px_0px_#171717]'
+                  : 'liquid-glass text-white'
+              }`}
+            >
+              {audioError && (
+                <div className="mb-4 rounded-2xl border border-amber-400/50 bg-amber-400/15 px-4 py-2 text-xs text-amber-200">
+                  {audioError}
+                </div>
+              )}
+
+              {/* Title + Artist + Badges + Heart mirroring Screenshot 2 bottom card */}
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h1
+                    className={`truncate text-3xl font-bold uppercase tracking-tight sm:text-4xl ${
+                      isLight ? 'font-poster text-ink' : 'font-display text-white'
+                    }`}
+                  >
+                    {currentTrack?.title}
+                  </h1>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span
+                      className={`text-sm font-medium ${
+                        isLight ? 'text-ink/80' : 'text-ivory/85'
+                      }`}
+                    >
+                      {currentTrack?.artist}
+                    </span>
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
+                        isLight
+                          ? 'border border-ink bg-butter text-ink'
+                          : 'border border-white/25 bg-white/10 text-ivory'
+                      }`}
+                    >
+                      HQ
+                    </span>
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
+                        isLight
+                          ? 'border border-ink bg-cream text-ink'
+                          : 'border border-white/25 bg-white/10 text-ivory'
+                      }`}
+                    >
+                      {isSpotifySource ? 'SPOTIFY' : '24-BIT'}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setLikedTrack((prev) => !prev)}
+                  aria-label="Favorite current track"
+                  className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-mono text-xs font-bold transition ${
+                    isLight
+                      ? likedTrack
+                        ? 'border-2 border-ink bg-cherry text-offwhite'
+                        : 'border-2 border-ink bg-cream text-ink hover:bg-butter'
+                      : likedTrack
+                        ? 'border border-rose-400/50 bg-rose-500/20 text-rose-300'
+                        : 'border border-white/15 bg-white/5 text-ivory/75 hover:text-white'
+                  }`}
+                >
+                  <Heart className={`h-4 w-4 ${likedTrack ? 'fill-current' : ''}`} />
+                  <span>{likedTrack ? 'Saved' : 'Like'}</span>
+                </button>
+              </div>
+
+              {/* Symmetrical Waveform */}
+              <div className="my-5">
+                <SymmetricalWave analyserRef={analyserRef} isPlaying={isPlaying} isLight={isLight} />
+              </div>
+
+              {/* Scrubbable Progress Rail */}
+              <div className="mb-4">
+                <div className="relative flex h-4 items-center">
+                  <div
+                    className={`h-[3px] w-full overflow-hidden rounded-full ${
+                      isLight ? 'bg-ink/20' : 'bg-white/20'
+                    }`}
+                  >
+                    <div
+                      className="h-full rounded-full transition-[width] duration-150"
+                      style={{
+                        width: `${progress}%`,
+                        backgroundColor: isSpotifySource
+                          ? '#1ed760'
+                          : isLight
+                            ? '#304FC5'
+                            : '#ffffff',
+                      }}
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={duration || 100}
+                    step={0.5}
+                    value={currentTime}
+                    onChange={(e) => seekTo(parseFloat(e.target.value))}
+                    aria-label="Seek track position"
+                    className="freewill-slider absolute inset-0 h-full w-full"
+                  />
+                </div>
+                <div
+                  className={`mt-1 flex justify-between font-mono text-[10px] font-semibold ${
+                    isLight ? 'text-ink/70' : 'text-ivory/65'
+                  }`}
+                >
+                  <span>{formatTime(currentTime)}</span>
+                  <span>{formatTime(duration)}</span>
+                </div>
+              </div>
+
+              {/* Transport + Volume Row */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={toggleShuffle}
+                    aria-label="Toggle shuffle"
+                    className={`rounded-full p-2 transition ${
+                      isShuffle
+                        ? isLight
+                          ? 'border-2 border-ink bg-butter text-ink'
+                          : 'solid-lens text-white'
+                        : isLight
+                          ? 'text-ink/65 hover:text-ink'
+                          : 'text-ivory/70 hover:text-white'
+                    }`}
+                  >
+                    <Shuffle className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={prevTrack}
+                    aria-label="Previous track"
+                    className={`rounded-full p-2 transition ${
+                      isLight ? 'text-ink hover:bg-cream' : 'text-ivory/80 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <SkipBack className="h-5 w-5" />
+                  </button>
+
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.07 }}
+                    whileTap={{ scale: 0.93 }}
+                    onClick={togglePlay}
+                    aria-label={isPlaying ? 'Pause' : 'Play'}
+                    className={`flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition ${
+                      isLight
+                        ? 'border-2 border-ink bg-cherry text-offwhite hover:bg-cobalt'
+                        : 'solid-lens text-white'
+                    }`}
+                  >
+                    {isBuffering ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : isPlaying ? (
+                      <Pause className="h-5 w-5 fill-current" />
+                    ) : (
+                      <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    )}
+                  </motion.button>
+
+                  <button
+                    type="button"
+                    onClick={nextTrack}
+                    aria-label="Next track"
+                    className={`rounded-full p-2 transition ${
+                      isLight ? 'text-ink hover:bg-cream' : 'text-ivory/80 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <SkipForward className="h-5 w-5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={cycleRepeat}
+                    aria-label={`Repeat mode: ${repeatMode}`}
+                    className={`rounded-full p-2 transition ${
+                      repeatMode !== 'off'
+                        ? isLight
+                          ? 'border-2 border-ink bg-butter text-ink'
+                          : 'solid-lens text-white'
+                        : isLight
+                          ? 'text-ink/65 hover:text-ink'
+                          : 'text-ivory/70 hover:text-white'
+                    }`}
+                  >
+                    {repeatMode === 'one' ? (
+                      <Repeat1 className="h-4 w-4" />
+                    ) : (
+                      <Repeat className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+
+                {/* Volume */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={isMuted ? 'Unmute' : 'Mute'}
+                    className={isLight ? 'text-ink' : 'text-ivory/80 hover:text-white'}
+                  >
+                    {isMuted || volume === 0 ? (
+                      <VolumeX className="h-4 w-4" />
+                    ) : (
+                      <Volume2 className="h-4 w-4" />
+                    )}
+                  </button>
+                  <div className="relative flex h-4 w-20 items-center">
+                    <div
+                      className={`h-[3px] w-full overflow-hidden rounded-full ${
+                        isLight ? 'bg-ink/20' : 'bg-white/20'
+                      }`}
+                    >
+                      <div
+                        className={`h-full rounded-full ${isLight ? 'bg-cobalt' : 'bg-white'}`}
+                        style={{ width: `${effectiveVolume * 100}%` }}
+                      />
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={effectiveVolume}
+                      onChange={(e) => setVolumeLevel(parseFloat(e.target.value))}
+                      aria-label="Volume"
+                      className="freewill-slider absolute inset-0 h-full w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Spotify Quick Connect Bar */}
+              <div
+                className={`mt-5 flex flex-wrap items-center justify-between gap-2 pt-4 ${
+                  isLight ? 'border-t-2 border-ink/15' : 'border-t border-white/10'
+                }`}
               >
-                <SpotifyConsole />
-              </motion.div>
-            )}
-          </AnimatePresence>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      switchSourceMode('spotify-sdk');
+                      setShowConsole(true);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                      isLight
+                        ? 'border-2 border-ink bg-butter text-ink hover:bg-cream'
+                        : 'border border-white/20 bg-white/[0.06] text-ivory hover:bg-white/15'
+                    }`}
+                  >
+                    <Disc3 className="h-3.5 w-3.5 text-[#1ed760]" />
+                    <span>Spotify Account</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      switchSourceMode('spotify-embed');
+                      setShowConsole(true);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                      isLight
+                        ? 'border-2 border-ink bg-cream text-ink hover:bg-butter'
+                        : 'border border-white/20 bg-white/[0.06] text-ivory hover:bg-white/15'
+                    }`}
+                  >
+                    <Radio className="h-3.5 w-3.5 text-[#1ed760]" />
+                    <span>Paste Link</span>
+                  </button>
+                </div>
+
+                <span
+                  className={`font-mono text-[10px] ${
+                    isLight ? 'font-semibold text-ink/60' : 'text-ivory/55'
+                  }`}
+                >
+                  Tap record to spin
+                </span>
+              </div>
+            </div>
+
+            {/* Expandable Studio & Spotify Console */}
+            <AnimatePresence>
+              {showConsole && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 12 }}
+                  transition={{ duration: 0.22 }}
+                  className="pointer-events-auto mt-5 flex h-[420px] flex-col rounded-[2rem] liquid-glass p-5"
+                >
+                  <SpotifyConsole />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 

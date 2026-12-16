@@ -142,7 +142,7 @@ export default function ProfilePage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`pointer-events-auto relative z-10 min-h-screen px-4 pb-28 pt-12 transition-colors duration-500 sm:px-8 sm:pt-16 ${
+      className={`pointer-events-auto relative z-10 min-h-screen px-4 pb-28 pt-24 transition-colors duration-500 sm:px-8 sm:pt-28 ${
         isLight ? 'bg-offwhite/92 halftone-paper' : 'bg-obsidian/75'
       }`}
     >

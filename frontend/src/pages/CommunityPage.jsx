@@ -42,7 +42,7 @@ export default function CommunityPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`pointer-events-auto relative z-10 min-h-screen pb-28 pt-10 transition-colors duration-500 ${
+      className={`pointer-events-auto relative z-10 min-h-screen pb-28 pt-20 transition-colors duration-500 sm:pt-24 ${
         isLight ? 'bg-offwhite/92 halftone-paper text-ink' : 'bg-obsidian/75'
       }`}
     >

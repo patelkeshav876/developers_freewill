@@ -212,12 +212,27 @@ html.light :is(.liquid-glass, .glass-panel, .glass-panel-strong) :is(.solid-lens
   color: #FFF9E9;
 }
 
-/* Poster Yellow headline with crisp Cherry Red border + Ink drop shadow (Screenshot 2) */
+/* Poster Yellow headline with crisp Cherry Red border + Ink drop shadow */
 .poster-yellow-red-stroke {
   color: #FFF06A;
   -webkit-text-stroke: 4px #E93632;
   paint-order: stroke fill;
   text-shadow: 5px 5px 0px #171717;
+}
+
+/* Bubbly Y2K Cartoon Outline Typography (Screenshot 1 "JEANE" mood) */
+.poster-bubble-sky {
+  color: #77B7FF;
+  -webkit-text-stroke: 6px #171717;
+  paint-order: stroke fill;
+  text-shadow: 0px 6px 0px #171717;
+}
+
+.poster-bubble-yellow {
+  color: #FFF06A;
+  -webkit-text-stroke: 5px #171717;
+  paint-order: stroke fill;
+  text-shadow: 0px 5px 0px #171717;
 }
 
 .glass-pill {

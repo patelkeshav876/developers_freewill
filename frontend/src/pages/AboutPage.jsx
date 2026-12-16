@@ -27,7 +27,7 @@ export default function AboutPage() {
         isLight ? 'bg-offwhite/92 halftone-paper text-ink' : 'bg-obsidian/70'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl justify-end px-4 pt-6 sm:px-8">
+      <div className="mx-auto flex max-w-7xl justify-end px-4 pt-20 sm:px-8 sm:pt-24">
         <ThemeSwitchPill compact />
       </div>
       <AboutSection standalone />

@@ -315,11 +315,13 @@ export default function EarbudsCaseStage3D({
   const hoveredRef = useRef(hoveredCaseId);
   const onHoverRef = useRef(onHoverCase);
   const onSelectRef = useRef(onSelectCase);
+  const onWebGLErrorRef = useRef(onWebGLError);
 
   selectedRef.current = selectedCaseId;
   hoveredRef.current = hoveredCaseId;
   onHoverRef.current = onHoverCase;
   onSelectRef.current = onSelectCase;
+  onWebGLErrorRef.current = onWebGLError;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -339,7 +341,7 @@ export default function EarbudsCaseStage3D({
         powerPreference: 'high-performance',
       });
     } catch {
-      onWebGLError?.();
+      onWebGLErrorRef.current?.();
       return undefined;
     }
 
@@ -460,7 +462,10 @@ export default function EarbudsCaseStage3D({
       camera.updateProjectionMatrix();
 
       const isCompact = w < 720;
-      cases.forEach((_, idx) => {
+      camera.position.set(0, 1.25, isCompact ? 9.6 : 7.55);
+      camera.lookAt(0, isCompact ? -0.1 : 0.05, 0);
+
+      cases.forEach((c, idx) => {
         if (isCompact) {
           // 2 columns x 4 rows compact grid
           const col = idx % 2;
@@ -481,6 +486,16 @@ export default function EarbudsCaseStage3D({
           layoutTargets[idx].set(x, y, arcZ);
           layoutScales[idx] = row === 1 ? 1.04 : 0.95;
         }
+
+        // Place cases directly at their spots so they never fly out from center
+        const restYaw = ((idx % 4) - 1.5) * -0.14;
+        c.root.position.set(
+          layoutTargets[idx].x,
+          layoutTargets[idx].y + c.hoverAmt * 0.1,
+          layoutTargets[idx].z + c.hoverAmt * 1.85
+        );
+        c.root.scale.setScalar(layoutScales[idx] * (1 + c.hoverAmt * 0.18));
+        c.root.rotation.set(c.hoverAmt > 0.5 ? 0.22 : 0.16, c.hoverAmt > 0.5 ? 0 : restYaw, 0);
       });
     };
 
@@ -568,51 +583,39 @@ export default function EarbudsCaseStage3D({
       const t = clock.getElapsedTime();
       const activeId = selectedRef.current;
       const externalHover = hoveredRef.current ?? localHoverId;
-      const isCompact = (container.clientWidth || 900) < 720;
-
-      // Steady gallery camera (no idle drift)
-      const baseZ = isCompact ? 9.6 : 7.55;
-      camera.position.x += (0 - camera.position.x) * 0.08;
-      camera.position.y += (1.25 - camera.position.y) * 0.08;
-      camera.position.z += (baseZ - camera.position.z) * 0.08;
-      camera.lookAt(0, isCompact ? -0.1 : 0.05, 0);
-
       let openedCase = null;
 
       cases.forEach((c, idx) => {
         const isSelected = c.def.id === activeId;
         const isHovered = c.def.id === externalHover;
-        const focusAmtTarget = isHovered || isSelected ? 1 : 0;
+        const focusTarget = isHovered || isSelected ? 1 : 0;
 
-        c.openAmt += ((isSelected ? 1 : 0) - c.openAmt) * 0.14;
-        c.hoverAmt += (focusAmtTarget - c.hoverAmt) * 0.14;
+        c.openAmt += ((isSelected ? 1 : 0) - c.openAmt) * 0.16;
+        c.hoverAmt += (focusTarget - c.hoverAmt) * 0.16;
+
+        if (Math.abs(c.openAmt) < 0.001) c.openAmt = 0;
+        if (Math.abs(c.hoverAmt) < 0.001) c.hoverAmt = 0;
 
         if (isSelected) openedCase = c;
 
         const basePos = layoutTargets[idx];
-        // Stationary at rest; glides forward toward camera on mouseover / selection
-        const targetX = basePos.x * (1 - c.hoverAmt * 0.22);
-        const targetY = basePos.y + c.hoverAmt * 0.22;
-        const targetZ = basePos.z + c.hoverAmt * 1.75;
+        const restYaw = ((idx % 4) - 1.5) * -0.14;
 
-        c.root.position.x += (targetX - c.root.position.x) * 0.14;
-        c.root.position.y += (targetY - c.root.position.y) * 0.14;
-        c.root.position.z += (targetZ - c.root.position.z) * 0.14;
+        // Only the hovered/selected earbuds case moves straight forward in Z; others remain still in place
+        c.root.position.set(
+          basePos.x,
+          basePos.y + c.hoverAmt * 0.1,
+          basePos.z + c.hoverAmt * 1.85
+        );
+        c.root.scale.setScalar(layoutScales[idx] * (1 + c.hoverAmt * 0.18));
 
-        const s = layoutScales[idx] * (1 + c.hoverAmt * 0.22);
-        c.root.scale.setScalar(s);
-
-        // Stationary angled exhibition pose -> faces viewer cleanly on mouseover
-        const restYaw = (idx % 4 - 1.5) * -0.14;
         const targetYaw = isSelected || isHovered ? 0 : restYaw;
-        const targetPitch = isSelected || isHovered ? 0.24 : 0.16;
-        c.root.rotation.y += (targetYaw - c.root.rotation.y) * 0.12;
-        c.root.rotation.x += (targetPitch - c.root.rotation.x) * 0.12;
+        const targetPitch = isSelected || isHovered ? 0.22 : 0.16;
+        c.root.rotation.y += (targetYaw - c.root.rotation.y) * 0.14;
+        c.root.rotation.x += (targetPitch - c.root.rotation.x) * 0.14;
 
         // Open hinged lid cleanly up to -108 deg (-1.88 rad) when clicked
         c.lidPivot.rotation.x = -c.openAmt * 1.88;
-
-        // Lift earbuds subtly when case opens
         c.earbudsGroup.position.y = c.openAmt * 0.13;
         c.shadowPlane.material.opacity = 0.65 - c.hoverAmt * 0.25;
       });
@@ -660,7 +663,7 @@ export default function EarbudsCaseStage3D({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [isLight, onWebGLError]);
+  }, [isLight]);
 
   return <div ref={containerRef} className="h-full w-full touch-pan-y select-none" />;
 }

@@ -29,6 +29,7 @@ export default {
         serif: ['"Instrument Serif"', 'Georgia', 'serif'],
         editorial: ['"Fraunces"', '"Instrument Serif"', 'Georgia', 'serif'],
         poster: ['"Anton"', '"Oswald"', 'system-ui', 'sans-serif'],
+        bubble: ['"Titan One"', '"Anton"', 'system-ui', 'sans-serif'],
         zine: ['"Syne"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],

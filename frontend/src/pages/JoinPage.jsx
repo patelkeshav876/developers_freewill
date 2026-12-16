@@ -99,7 +99,7 @@ export default function JoinPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`pointer-events-auto relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pb-28 pt-14 transition-colors duration-500 ${
+      className={`pointer-events-auto relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pb-28 pt-24 transition-colors duration-500 ${
         isLight ? 'bg-offwhite/92 halftone-paper' : 'bg-obsidian/75'
       }`}
     >

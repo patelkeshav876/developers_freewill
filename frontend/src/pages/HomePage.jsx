@@ -83,10 +83,10 @@ export default function HomePage() {
         <section
           ref={heroRef}
           aria-label="FreeWill Home Experience"
-          className="relative flex min-h-screen w-full flex-col justify-between px-4 pb-28 pt-7 sm:px-8 sm:pt-9 lg:px-14"
+          className="relative flex min-h-screen w-full flex-col justify-between px-4 pb-28 pt-20 sm:px-8 sm:pt-24 lg:px-14"
         >
           {/* Subtle Architectural Grid Framing Lines */}
-          <div className="pointer-events-none absolute inset-x-4 bottom-24 top-6 mx-auto max-w-7xl border-x border-white/[0.06] sm:inset-x-8" />
+          <div className="pointer-events-none absolute inset-x-4 bottom-24 top-20 mx-auto max-w-7xl border-x border-white/[0.06] sm:inset-x-8" />
 
           {/* Top Solid Telemetry & Controls Bar */}
           <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3">
