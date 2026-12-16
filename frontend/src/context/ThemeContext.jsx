@@ -2,12 +2,19 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 
 const ThemeContext = createContext(null);
 const STORAGE_KEY = 'freewill_theme';
+const STORAGE_NAV_KEY = 'freewill_nav_mode';
 
 function readInitialTheme() {
   if (typeof window === 'undefined') return 'dark';
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored === 'light' || stored === 'dark') return stored;
   return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+}
+
+function readInitialNavMode() {
+  if (typeof window === 'undefined') return 'bar';
+  const stored = window.localStorage.getItem(STORAGE_NAV_KEY);
+  return stored === 'radial' ? 'radial' : 'bar';
 }
 
 function applyThemeToDom(theme) {
@@ -26,6 +33,7 @@ function applyThemeToDom(theme) {
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(readInitialTheme);
+  const [navMode, setNavModeState] = useState(readInitialNavMode); // 'bar' | 'radial'
 
   useEffect(() => {
     applyThemeToDom(theme);
@@ -36,12 +44,28 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_NAV_KEY, navMode);
+    } catch {
+      // Ignore storage failures
+    }
+  }, [navMode]);
+
   const setTheme = useCallback((nextTheme) => {
     setThemeState(nextTheme === 'light' ? 'light' : 'dark');
   }, []);
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  const setNavMode = useCallback((mode) => {
+    setNavModeState(mode === 'radial' ? 'radial' : 'bar');
+  }, []);
+
+  const toggleNavMode = useCallback(() => {
+    setNavModeState((prev) => (prev === 'bar' ? 'radial' : 'bar'));
   }, []);
 
   return (
@@ -52,6 +76,10 @@ export function ThemeProvider({ children }) {
         isDark: theme === 'dark',
         setTheme,
         toggleTheme,
+        navMode,
+        showNavbar: navMode === 'bar',
+        setNavMode,
+        toggleNavMode,
       }}
     >
       {children}

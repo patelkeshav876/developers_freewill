@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, Compass, Disc3, Home, Moon, Sun, User, Users, X } from 'lucide-react';
+import {
+  BookOpen,
+  Compass,
+  Disc3,
+  Eye,
+  EyeOff,
+  Home,
+  Moon,
+  Sun,
+  User,
+  Users,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useMusic } from '../../context/MusicContext';
 import { useTheme } from '../../context/ThemeContext';
 
 const HOLD_OPEN_MS = 160;
 const MOVE_CANCEL_BEFORE_OPEN_PX = 12;
-const CANCEL_INNER_PX = 26;
+const CANCEL_INNER_PX = 28;
 
 const INTERACTIVE_SELECTOR = [
   'button',
@@ -31,19 +43,18 @@ const INTERACTIVE_SELECTOR = [
 ].join(',');
 
 /**
- * Clean minimal radial gesture menu inspired by clean white/black circular launcher UIs.
- * - Zero idle button on screen and zero pre-open circular charge animation.
- * - Press & hold (160ms) anywhere on non-interactive space to bloom options around the cursor.
- * - Drag onto any circular orb and release to navigate or switch visual design; release in center to close.
- * - Also supports G or / keyboard toggle and Escape to close.
+ * Larger tactile radial gesture menu with graphic artwork fitted inside each circular orb
+ * (including a rotating grooved vinyl disc + active album artwork inside the Music orb).
+ * Works alongside the top Navbar AND when the top Navbar is hidden:
+ * - Press & hold (160ms) anywhere on non-interactive space, or press G / / to toggle.
  */
 export default function RadialNav() {
   const navigate = useNavigate();
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
   const { user } = useAuth();
-  const { zenMode } = useMusic();
-  const { isLight, toggleTheme } = useTheme();
+  const { zenMode, currentTrack, isPlaying } = useMusic();
+  const { isLight, toggleTheme, showNavbar, toggleNavMode } = useTheme();
 
   const [isOpen, setIsOpen] = useState(false);
   const [openMode, setOpenMode] = useState('hold'); // 'hold' | 'keyboard'
@@ -72,56 +83,73 @@ export default function RadialNav() {
         label: 'Home',
         to: '/',
         icon: Home,
-        lightBg: 'bg-butter text-ink',
-        darkAccent: '#67d4e4',
+        artwork: '/backgrounds/midnight-compile.svg',
+        accent: '#67d4e4',
+        ringColor: '#FFF06A',
       },
       {
         id: 'music',
-        label: 'Music Stage',
+        label: isPlaying ? `Playing: ${currentTrack?.title || 'Music'}` : 'Music Turntable',
         to: '/music',
         icon: Disc3,
-        lightBg: 'bg-cherry text-offwhite',
-        darkAccent: '#1ed760',
+        isVinylOrb: true,
+        artwork: currentTrack?.coverImage || '/covers/midnight-compile.svg',
+        accent: '#1ed760',
+        ringColor: '#E93632',
       },
       {
         id: 'library',
         label: 'Library',
         to: '/library',
         icon: BookOpen,
-        lightBg: 'bg-cream text-ink',
-        darkAccent: '#e8c589',
+        artwork: '/covers/obsidian-drift.svg',
+        accent: '#e8c589',
+        ringColor: '#FFF0B5',
       },
       {
         id: 'community',
         label: 'Community',
         to: '/community',
         icon: Users,
-        lightBg: 'bg-cobalt text-offwhite',
-        darkAccent: '#9c7cff',
+        artwork: '/covers/neon-solitude.svg',
+        accent: '#9c7cff',
+        ringColor: '#304FC5',
       },
       {
         id: 'explore',
         label: 'Explore Gallery',
         to: '/explore',
         icon: Compass,
-        lightBg: 'bg-tangerine text-ink',
-        darkAccent: '#F47732',
+        artwork: '/covers/horizon-zero.svg',
+        accent: '#F47732',
+        ringColor: '#F47732',
       },
       {
         id: 'profile',
         label: user ? `@${user.username}` : 'Profile / Join',
         to: user ? `/profile/${encodeURIComponent(user.username)}` : '/join',
         icon: User,
-        lightBg: 'bg-poppink text-ink',
-        darkAccent: '#FF6BC9',
+        artwork: user?.avatar || '/covers/starlight-protocol.svg',
+        accent: '#FF6BC9',
+        ringColor: '#FF6BC9',
       },
       {
         id: 'theme',
         label: isLight ? 'Switch: Dark Cinema' : 'Switch: Gen-Z Light',
         action: 'theme',
         icon: isLight ? Moon : Sun,
-        lightBg: 'bg-offwhite text-ink',
-        darkAccent: '#FFF06A',
+        isSplitTheme: true,
+        accent: '#FFF06A',
+        ringColor: '#FFF06A',
+      },
+      {
+        id: 'navbar',
+        label: showNavbar ? 'Hide Top Bar' : 'Show Top Bar',
+        action: 'navbar',
+        icon: showNavbar ? EyeOff : Eye,
+        isBrushedMetal: true,
+        accent: '#67d4e4',
+        ringColor: '#304FC5',
       },
     ];
     const step = 360 / items.length;
@@ -129,9 +157,9 @@ export default function RadialNav() {
       ...item,
       angleDeg: -90 + index * step,
     }));
-  }, [user, isLight]);
+  }, [user, isLight, showNavbar, isPlaying, currentTrack]);
 
-  const radius = viewport.width < 460 ? 102 : 120;
+  const radius = viewport.width < 460 ? 118 : 146;
 
   const nodePositions = useMemo(
     () =>
@@ -148,7 +176,7 @@ export default function RadialNav() {
 
   const clampCenter = useCallback(
     (x, y) => {
-      const pad = radius + 72;
+      const pad = radius + 82;
       const minX = Math.min(pad, viewport.width / 2);
       const maxX = Math.max(minX, viewport.width - pad);
       const minY = Math.min(pad, viewport.height / 2);
@@ -186,11 +214,15 @@ export default function RadialNav() {
         toggleTheme();
         return;
       }
+      if (option.action === 'navbar') {
+        toggleNavMode();
+        return;
+      }
       if (option.to) {
         navigate(option.to);
       }
     },
-    [closeMenu, navigate, toggleTheme]
+    [closeMenu, navigate, toggleTheme, toggleNavMode]
   );
 
   useEffect(() => {
@@ -199,7 +231,6 @@ export default function RadialNav() {
     }
   }, [zenMode, closeMenu]);
 
-  // Keyboard shortcuts: Escape to close, G or / to toggle centered launcher
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -236,7 +267,7 @@ export default function RadialNav() {
   const findTargetedIndex = useCallback(
     (dx, dy) => {
       const dist = Math.hypot(dx, dy);
-      if (dist < CANCEL_INNER_PX || dist > radius + 125) return null;
+      if (dist < CANCEL_INNER_PX || dist > radius + 135) return null;
 
       const thetaDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
       let bestIdx = null;
@@ -253,7 +284,6 @@ export default function RadialNav() {
     [nodePositions, radius]
   );
 
-  // Global press-and-hold listener (with zero pre-open circular charge animation)
   useEffect(() => {
     const onPointerDown = (e) => {
       if (zenMode || isOpen) return;
@@ -368,7 +398,7 @@ export default function RadialNav() {
 
   const springTransition = shouldReduceMotion
     ? { duration: 0.1 }
-    : { type: 'spring', stiffness: 480, damping: 30 };
+    : { type: 'spring', stiffness: 460, damping: 28 };
 
   if (!isOpen) {
     return null;
@@ -385,14 +415,16 @@ export default function RadialNav() {
           transition={{ duration: shouldReduceMotion ? 0.08 : 0.16 }}
           onClick={closeMenu}
           onContextMenu={(e) => e.preventDefault()}
-          className="pointer-events-auto fixed inset-0 z-50 bg-black/25 backdrop-blur-[3px] select-none"
+          className={`pointer-events-auto fixed inset-0 z-50 select-none backdrop-blur-[4px] ${
+            isLight ? 'bg-offwhite/55' : 'bg-black/40'
+          }`}
           style={{
             touchAction: 'none',
             WebkitUserSelect: 'none',
             WebkitTouchCallout: 'none',
           }}
         >
-          {/* Radial Launcher Centered at Pointer (clamped inside viewport) */}
+          {/* Radial Launcher Centered at Pointer */}
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
@@ -401,7 +433,7 @@ export default function RadialNav() {
             }}
             className="pointer-events-none fixed left-0 top-0 h-0 w-0"
           >
-            {/* Center × Dismiss Button */}
+            {/* Larger Brushed Center × Dismiss Disc */}
             <motion.button
               type="button"
               onClick={closeMenu}
@@ -410,22 +442,22 @@ export default function RadialNav() {
               animate={{ opacity: 1, scale: 1 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
               transition={springTransition}
-              className={`pointer-events-auto relative -left-[18px] -top-[18px] flex h-9 w-9 items-center justify-center rounded-full transition focus:outline-none focus:ring-2 ${
+              className={`pointer-events-auto relative -left-[22px] -top-[22px] flex h-11 w-11 items-center justify-center rounded-full transition focus:outline-none focus:ring-2 ${
                 isLight
                   ? 'border-2 border-ink bg-butter text-ink shadow-[4px_4px_0px_#171717] hover:bg-cherry hover:text-offwhite focus:ring-cobalt'
-                  : 'border border-white/25 bg-[#12151e]/90 text-white shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md hover:border-white/55 focus:ring-white/60'
+                  : 'border border-white/30 bg-[radial-gradient(circle_at_30%_30%,#2d3240,#11141c)] text-white shadow-[0_12px_30px_rgba(0,0,0,0.65)] hover:border-white/60 focus:ring-white/60'
               }`}
             >
               <X className="h-4 w-4" strokeWidth={2.2} />
             </motion.button>
 
-            {/* Colorful Circular Nodes with Shadows + Side Tooltip Bubble */}
+            {/* Larger Circular Orbs with Fitted Artwork & Rotating Vinyl Inside */}
             <div role="menu" aria-label="FreeWill radial navigation">
               {nodePositions.map((opt, idx) => {
                 const Icon = opt.icon;
                 const active = activeIndex === idx;
                 const currentRoute = isRouteActive(opt);
-                const tooltipOnLeft = opt.x < -12;
+                const tooltipOnLeft = opt.x < -14;
 
                 return (
                   <motion.div
@@ -433,18 +465,18 @@ export default function RadialNav() {
                     initial={
                       shouldReduceMotion
                         ? { opacity: 0, x: opt.x, y: opt.y }
-                        : { opacity: 0, x: 0, y: 0, scale: 0.5 }
+                        : { opacity: 0, x: 0, y: 0, scale: 0.48 }
                     }
                     animate={{
                       opacity: 1,
                       x: opt.x,
                       y: opt.y,
-                      scale: active ? 1.14 : 1,
+                      scale: active ? 1.15 : 1,
                     }}
                     exit={
                       shouldReduceMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, x: 0, y: 0, scale: 0.5 }
+                        : { opacity: 0, x: 0, y: 0, scale: 0.48 }
                     }
                     transition={{
                       ...springTransition,
@@ -464,52 +496,122 @@ export default function RadialNav() {
                       style={
                         !isLight
                           ? {
-                              borderColor: active ? opt.darkAccent : `${opt.darkAccent}55`,
+                              borderColor: active ? opt.accent : `${opt.accent}70`,
                               boxShadow: active
-                                ? `0 12px 30px ${opt.darkAccent}66, 0 6px 18px rgba(0,0,0,0.65)`
-                                : `0 10px 24px rgba(0,0,0,0.65), 0 0 14px ${opt.darkAccent}26`,
+                                ? `0 12px 32px ${opt.accent}66, 0 8px 20px rgba(0,0,0,0.72)`
+                                : `0 10px 24px rgba(0,0,0,0.68), 0 0 14px ${opt.accent}28`,
                             }
                           : undefined
                       }
-                      className={`pointer-events-auto relative -left-[22px] -top-[22px] flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus:ring-2 ${
+                      className={`pointer-events-auto relative -left-[28px] -top-[28px] flex h-14 w-14 items-center justify-center overflow-hidden rounded-full transition-all duration-150 focus:outline-none focus:ring-2 ${
                         isLight
-                          ? `border-2 border-ink ${opt.lightBg} ${
+                          ? `border-2 border-ink ${
                               active
                                 ? 'shadow-[6px_6px_0px_#171717]'
                                 : 'shadow-[4px_4px_0px_#171717]'
                             } focus:ring-cobalt`
-                          : active
-                            ? 'border-2 bg-[#171b26] text-white focus:ring-white/60'
-                            : 'border bg-[#10131c]/95 text-white backdrop-blur-md hover:bg-[#171b26] focus:ring-white/60'
+                          : 'border-2 bg-[#11131a] focus:ring-white/60'
                       }`}
                     >
-                      <Icon
-                        className="h-[18px] w-[18px]"
-                        strokeWidth={2}
-                        style={!isLight ? { color: active ? '#ffffff' : opt.darkAccent } : undefined}
-                      />
-                      {currentRoute && !active && (
+                      {/* Fitted Circular Design Inside Each Element */}
+                      {opt.isVinylOrb ? (
+                        /* Grooved Vinyl + Rotating Track Cover Artwork inside Music Orb (Screenshot 2) */
+                        <div
+                          className="animate-vinyl-slow absolute inset-0 flex items-center justify-center rounded-full"
+                          style={{
+                            animationPlayState: isPlaying ? 'running' : 'paused',
+                            background:
+                              'repeating-radial-gradient(circle at center, #0e0f12 0px, #0e0f12 2px, #21242b 3px, #0b0c0f 4px)',
+                          }}
+                        >
+                          <div className="h-[58%] w-[58%] overflow-hidden rounded-full border border-black/80 shadow">
+                            <img
+                              src={opt.artwork}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <span className="absolute h-2 w-2 rounded-full border border-black/70 bg-white" />
+                        </div>
+                      ) : opt.isSplitTheme ? (
+                        /* Diagonal Dark/Light Graphic Disc */
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            background:
+                              'linear-gradient(135deg, #171717 0%, #171717 50%, #FFF06A 50%, #FFF06A 100%)',
+                          }}
+                        />
+                      ) : opt.isBrushedMetal ? (
+                        /* Brushed Metallic Turntable Switch Look */
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            background: isLight
+                              ? 'linear-gradient(145deg, #e5e7eb 0%, #bfc5ce 100%)'
+                              : 'linear-gradient(145deg, #2d313d 0%, #161820 100%)',
+                          }}
+                        />
+                      ) : (
+                        /* Fitted Cover Artwork + Tactile Ring Frame */
+                        <>
+                          <img
+                            src={opt.artwork}
+                            alt=""
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300"
+                            style={{ transform: active ? 'scale(1.12)' : 'scale(1.02)' }}
+                          />
+                          <span
+                            className="absolute inset-0"
+                            style={{
+                              background:
+                                'radial-gradient(circle, rgba(12,14,20,0.35) 20%, rgba(12,14,20,0.72) 100%)',
+                            }}
+                          />
+                          <span
+                            className="pointer-events-none absolute inset-1 rounded-full border border-white/25"
+                            style={{ borderColor: `${opt.ringColor}66` }}
+                          />
+                        </>
+                      )}
+
+                      {/* Crisp Center Icon Lens */}
+                      {!opt.isVinylOrb && (
                         <span
-                          className={`absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ${
-                            isLight ? 'border border-ink bg-ink' : 'border border-[#10131c]'
+                          className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full shadow-md backdrop-blur-sm transition ${
+                            opt.isSplitTheme
+                              ? 'border border-ink bg-white/90 text-ink'
+                              : opt.isBrushedMetal
+                                ? isLight
+                                  ? 'border border-ink bg-white/90 text-ink'
+                                  : 'border border-white/25 bg-black/50 text-white'
+                                : 'border border-white/30 bg-black/45 text-white'
                           }`}
-                          style={!isLight ? { backgroundColor: opt.darkAccent } : undefined}
+                        >
+                          <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
+                        </span>
+                      )}
+
+                      {currentRoute && (
+                        <span
+                          className="absolute right-1 top-1 z-20 h-2.5 w-2.5 rounded-full border border-ink shadow"
+                          style={{ backgroundColor: opt.accent }}
                         />
                       )}
                     </button>
 
-                    {/* Colorful Speech-bubble side label */}
+                    {/* Speech-Bubble Side Label */}
                     {active && (
                       <motion.div
                         initial={{ opacity: 0, x: tooltipOnLeft ? 6 : -6, scale: 0.94 }}
                         animate={{ opacity: 1, x: 0, scale: 1 }}
                         transition={{ duration: 0.12 }}
                         className={`pointer-events-none absolute top-[-16px] z-20 whitespace-nowrap rounded-xl px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider ${
-                          tooltipOnLeft ? 'right-[32px]' : 'left-[32px]'
+                          tooltipOnLeft ? 'right-[36px]' : 'left-[36px]'
                         } ${
                           isLight
                             ? 'border-2 border-ink bg-butter text-ink shadow-[4px_4px_0px_#171717]'
-                            : 'border border-white/25 bg-[#12151e] text-white shadow-[0_12px_28px_rgba(0,0,0,0.6)]'
+                            : 'border border-white/25 bg-[#12151e] text-white shadow-[0_12px_28px_rgba(0,0,0,0.65)]'
                         }`}
                       >
                         {opt.label}

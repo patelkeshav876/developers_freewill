@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpDown, Disc3, LogOut, Menu, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowUpDown, Disc3, EyeOff, LogOut, Menu, Plus, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useMusic } from '../../context/MusicContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -20,7 +20,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { user, logout } = useAuth();
-  const { isLight } = useTheme();
+  const { isLight, toggleNavMode } = useTheme();
   const { sourceMode, isPlaying, invertedScroll, toggleInvertedScroll } = useMusic();
   const isSpotify = sourceMode === 'spotify-sdk' || sourceMode === 'spotify-embed';
   const navigate = useNavigate();
@@ -134,6 +134,21 @@ export default function Navbar() {
         {/* Right Compact Cute Actions */}
         <div className="hidden items-center gap-1.5 md:flex">
           <ThemeSwitchPill compact />
+
+          <button
+            type="button"
+            onClick={toggleNavMode}
+            title="Hide top bar (hold anywhere or press G for Radial Nav)"
+            aria-label="Hide top navbar and use gesture navigation"
+            className={`flex h-7 items-center gap-1 rounded-full px-2.5 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+              isLight
+                ? 'border-2 border-ink bg-butter text-ink hover:bg-cream'
+                : 'border border-white/15 bg-white/5 text-ivory/75 hover:bg-white/15 hover:text-white'
+            }`}
+          >
+            <EyeOff className="h-3 w-3" />
+            <span className="hidden lg:inline">Hide</span>
+          </button>
 
           <button
             type="button"
@@ -272,6 +287,22 @@ export default function Navbar() {
               ))}
 
               <div className="mt-2 flex flex-wrap gap-2 border-t border-current/15 pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    toggleNavMode();
+                  }}
+                  className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs font-bold uppercase ${
+                    isLight
+                      ? 'border-2 border-ink bg-butter text-ink'
+                      : 'border border-white/15 bg-white/5 text-ivory'
+                  }`}
+                >
+                  <EyeOff className="h-3.5 w-3.5" />
+                  <span>Hide Bar</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={toggleInvertedScroll}
