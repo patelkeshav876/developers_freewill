@@ -72,7 +72,10 @@ export default function SpotifyConsole({ compact = false }) {
         className="grid grid-cols-3 gap-1 rounded-full border border-white/15 bg-black/35 p-1"
       >
         {SOURCE_TABS.map((tab) => {
-          const active = sourceMode === tab.id;
+          const active =
+            tab.id === 'local'
+              ? sourceMode === 'local' || sourceMode === 'youtube'
+              : sourceMode === tab.id;
           return (
             <button
               key={tab.id}
@@ -92,8 +95,8 @@ export default function SpotifyConsole({ compact = false }) {
         })}
       </div>
 
-      {/* PANEL 1: STUDIO LOCAL AUDIO */}
-      {sourceMode === 'local' && (
+      {/* PANEL 1: STUDIO LOCAL & STREAM AUDIO */}
+      {(sourceMode === 'local' || sourceMode === 'youtube') && (
         <div className="mt-4 flex min-h-0 flex-1 flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">

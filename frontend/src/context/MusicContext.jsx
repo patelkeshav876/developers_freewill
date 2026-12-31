@@ -3,6 +3,12 @@ import { MUSIC_PLAYLISTS, MUSIC_TRACKS } from '../data/musicConfig';
 import { SPOTIFY_EMBED_PRESETS } from '../data/spotifyPresets';
 import { useSpotifySDK } from '../hooks/useSpotifySDK';
 import { useSpotifyEmbed } from '../hooks/useSpotifyEmbed';
+import { useYoutubeAudio } from '../hooks/useYoutubeAudio';
+import {
+  deletePersistedCustomTrack,
+  loadPersistedCustomTracks,
+  savePersistedCustomTrack,
+} from '../utils/localTrackStore';
 
 const MusicContext = createContext(null);
 
@@ -108,17 +114,27 @@ export function MusicProvider({ children }) {
   // Keep refs so cross-engine mutual pause stays circular-dependency free
   const pauseSdkRef = useRef(() => {});
   const pauseEmbedRef = useRef(() => {});
+  const pauseYoutubeRef = useRef(() => {});
+  const onYoutubeEndedRef = useRef(() => {});
+  const onYoutubeFallbackRef = useRef(() => {});
+
+  const youtubeAudio = useYoutubeAudio({
+    onEnded: () => onYoutubeEndedRef.current?.(),
+    onEmbedFallback: () => onYoutubeFallbackRef.current?.(),
+  });
 
   const spotifySdk = useSpotifySDK({
     initialVolume: isMuted ? 0 : volume,
     onBecameActive: () => {
       pauseLocalAudio();
       pauseEmbedRef.current();
+      pauseYoutubeRef.current();
       setSourceMode('spotify-sdk');
     },
     onAuthComplete: () => {
       pauseLocalAudio();
       pauseEmbedRef.current();
+      pauseYoutubeRef.current();
       setSourceMode('spotify-sdk');
     },
   });
@@ -128,12 +144,14 @@ export function MusicProvider({ children }) {
     onBecameActive: () => {
       pauseLocalAudio();
       pauseSdkRef.current();
+      pauseYoutubeRef.current();
       setSourceMode('spotify-embed');
     },
   });
 
   pauseSdkRef.current = spotifySdk.pause;
   pauseEmbedRef.current = spotifyEmbed.pauseEmbed;
+  pauseYoutubeRef.current = youtubeAudio.pause;
 
   const switchSourceMode = useCallback(
     (nextMode) => {
@@ -141,16 +159,23 @@ export function MusicProvider({ children }) {
       if (nextMode === 'local') {
         spotifySdk.pause();
         spotifyEmbed.pauseEmbed();
+        youtubeAudio.pause();
+      } else if (nextMode === 'youtube') {
+        pauseLocalAudio();
+        spotifySdk.pause();
+        spotifyEmbed.pauseEmbed();
       } else if (nextMode === 'spotify-sdk') {
         pauseLocalAudio();
         spotifyEmbed.pauseEmbed();
+        youtubeAudio.pause();
       } else if (nextMode === 'spotify-embed') {
         pauseLocalAudio();
         spotifySdk.pause();
+        youtubeAudio.pause();
       }
       setSourceMode(nextMode);
     },
-    [pauseLocalAudio, spotifySdk, spotifyEmbed]
+    [pauseLocalAudio, spotifySdk, spotifyEmbed, youtubeAudio]
   );
 
   const toggleInvertedScroll = useCallback(() => {
@@ -162,7 +187,18 @@ export function MusicProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    loadPersistedCustomTracks().then((saved) => {
+      if (!active || saved.length === 0) return;
+      saved.forEach((s) => blobUrlsRef.current.push(s.audioSrc));
+      setTracks((prev) => {
+        const existingIds = new Set(prev.map((t) => t.id));
+        const fresh = saved.filter((s) => !existingIds.has(s.id));
+        return [...fresh, ...prev];
+      });
+    });
     return () => {
+      active = false;
       blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
       blobUrlsRef.current = [];
     };
@@ -238,15 +274,16 @@ export function MusicProvider({ children }) {
     }
   }, [sourceMode, localCurrentTrack, localIsPlaying]);
 
-  // Keep both HTML5 Audio and Spotify SDK volume synchronized
+  // Keep HTML5 Audio, Spotify SDK, and YouTube Audio volume synchronized
   useEffect(() => {
     const effective = isMuted ? 0 : volume;
     if (audioRef.current) {
       audioRef.current.volume = effective;
     }
     spotifySdk.setVolume(effective);
+    youtubeAudio.setVolumeLevel(effective, isMuted);
     localStorage.setItem(STORAGE_VOLUME_KEY, String(volume));
-  }, [volume, isMuted, spotifySdk.setVolume]);
+  }, [volume, isMuted, spotifySdk.setVolume, youtubeAudio.setVolumeLevel]);
 
   const handleTrackEnd = useCallback(() => {
     const audio = audioRef.current;
@@ -322,6 +359,88 @@ export function MusicProvider({ children }) {
     };
   }, [handleTrackEnd]);
 
+  const startTrackAudio = useCallback(
+    async (target) => {
+      if (!target) return;
+      spotifySdk.pause();
+      spotifyEmbed.pauseEmbed();
+      setCurrentTrackId(target.id);
+      enterZenMode();
+
+      if (target.youtubeId && !target.isCustom) {
+        pauseLocalAudio();
+        setSourceMode('youtube');
+        const effective = isMuted ? 0 : volume;
+        const ok = await youtubeAudio.loadAndPlay({
+          videoId: target.youtubeId,
+          fallbackVideoId: target.fallbackYoutubeId,
+          volume: effective,
+          muted: isMuted,
+        });
+        if (ok) return;
+      }
+
+      youtubeAudio.pause();
+      setSourceMode('local');
+      setLocalIsPlaying(true);
+      initAnalyser();
+      if (audioCtxRef.current?.state === 'suspended') {
+        await audioCtxRef.current.resume().catch(() => {});
+      }
+      if (sourceModeRef.current === 'youtube') {
+        youtubeAudio.seekTo(seconds);
+        return;
+      }
+
+      const audio = audioRef.current;
+      if (audio && target.audioSrc) {
+        setLocalAudioError(null);
+        setLocalIsBuffering(true);
+        const targetSrc = new URL(target.audioSrc, window.location.origin).href;
+        if (audio.src !== targetSrc) {
+          audio.src = target.audioSrc;
+          audio.load();
+        }
+        audio
+          .play()
+          .then(() => {
+            setLocalIsPlaying(true);
+            setLocalIsBuffering(false);
+          })
+          .catch(() => {
+            setLocalIsPlaying(false);
+            setLocalIsBuffering(false);
+          });
+      }
+    },
+    [spotifySdk, spotifyEmbed, pauseLocalAudio, youtubeAudio, volume, isMuted, initAnalyser, enterZenMode]
+  );
+
+  onYoutubeFallbackRef.current = () => {
+    const target = localCurrentTrack;
+    if (!target?.audioSrc) return;
+    setSourceMode('local');
+    const audio = audioRef.current;
+    if (audio) {
+      audio.src = target.audioSrc;
+      audio.load();
+      audio.play().catch(() => setLocalIsPlaying(false));
+    }
+  };
+
+  onYoutubeEndedRef.current = () => {
+    if (localRepeatMode === 'one') {
+      youtubeAudio.seekTo(0);
+      youtubeAudio.togglePlay();
+      return;
+    }
+    if (filteredTracks.length === 0) return;
+    const isLast = currentTrackIndex >= filteredTracks.length - 1;
+    if (isLast && localRepeatMode === 'off') return;
+    const nextIdx = (currentTrackIndex + 1) % filteredTracks.length;
+    startTrackAudio(filteredTracks[nextIdx]);
+  };
+
   const togglePlay = useCallback(async () => {
     if (sourceModeRef.current === 'spotify-sdk') {
       await spotifySdk.togglePlay();
@@ -329,6 +448,15 @@ export function MusicProvider({ children }) {
     }
     if (sourceModeRef.current === 'spotify-embed') {
       spotifyEmbed.toggleEmbedPlay();
+      return;
+    }
+    if (sourceModeRef.current === 'youtube') {
+      youtubeAudio.togglePlay();
+      return;
+    }
+
+    if (localCurrentTrack?.youtubeId && !localCurrentTrack?.isCustom && (!audioRef.current?.currentTime || audioRef.current?.paused)) {
+      await startTrackAudio(localCurrentTrack);
       return;
     }
 
@@ -343,6 +471,7 @@ export function MusicProvider({ children }) {
     if (audio.paused) {
       spotifySdk.pause();
       spotifyEmbed.pauseEmbed();
+      youtubeAudio.pause();
       setLocalAudioError(null);
       setLocalIsBuffering(true);
       suppressWakeUntilRef.current = Date.now() + 400;
@@ -359,46 +488,20 @@ export function MusicProvider({ children }) {
       audio.pause();
       setLocalIsPlaying(false);
     }
-  }, [localCurrentTrack, initAnalyser, spotifySdk, spotifyEmbed]);
+  }, [localCurrentTrack, initAnalyser, spotifySdk, spotifyEmbed, youtubeAudio, startTrackAudio]);
 
   const playTrack = useCallback(
     async (trackId) => {
-      spotifySdk.pause();
-      spotifyEmbed.pauseEmbed();
-      setSourceMode('local');
-      initAnalyser();
-      if (audioCtxRef.current?.state === 'suspended') {
-        await audioCtxRef.current.resume().catch(() => {});
-      }
-
-      if (sourceModeRef.current === 'local' && trackId === localCurrentTrack?.id) {
+      if ((sourceModeRef.current === 'local' || sourceModeRef.current === 'youtube') && trackId === localCurrentTrack?.id) {
         await togglePlay();
         return;
       }
-
-      setCurrentTrackId(trackId);
-      setLocalIsPlaying(true);
-      enterZenMode();
-      const audio = audioRef.current;
       const target = tracks.find((t) => t.id === trackId);
-      if (audio && target) {
-        setLocalAudioError(null);
-        setLocalIsBuffering(true);
-        audio.src = target.audioSrc;
-        audio.load();
-        audio
-          .play()
-          .then(() => {
-            setLocalIsPlaying(true);
-            setLocalIsBuffering(false);
-          })
-          .catch(() => {
-            setLocalIsPlaying(false);
-            setLocalIsBuffering(false);
-          });
+      if (target) {
+        await startTrackAudio(target);
       }
     },
-    [localCurrentTrack, tracks, togglePlay, initAnalyser, spotifySdk, spotifyEmbed, enterZenMode]
+    [localCurrentTrack, tracks, togglePlay, startTrackAudio]
   );
 
   const startDevotionalLotusPlayback = useCallback(() => {
@@ -414,38 +517,8 @@ export function MusicProvider({ children }) {
       localCurrentTrack &&
       (localCurrentTrack.playlist === 'devotional-lotus' || localCurrentTrack.scene === 'lantern-lotus');
     const target = alreadyInDevotional ? localCurrentTrack : devotionalTracks[0];
-
-    spotifySdk.pause();
-    spotifyEmbed.pauseEmbed();
-    setSourceMode('local');
-    setCurrentTrackId(target.id);
-    setLocalIsPlaying(true);
-    initAnalyser();
-    if (audioCtxRef.current?.state === 'suspended') {
-      audioCtxRef.current.resume().catch(() => {});
-    }
-
-    const audio = audioRef.current;
-    if (audio) {
-      setLocalAudioError(null);
-      setLocalIsBuffering(true);
-      const targetSrc = new URL(target.audioSrc, window.location.origin).href;
-      if (audio.src !== targetSrc) {
-        audio.src = target.audioSrc;
-        audio.load();
-      }
-      audio
-        .play()
-        .then(() => {
-          setLocalIsPlaying(true);
-          setLocalIsBuffering(false);
-        })
-        .catch(() => {
-          setLocalIsPlaying(false);
-          setLocalIsBuffering(false);
-        });
-    }
-  }, [tracks, localCurrentTrack, initAnalyser, spotifySdk, spotifyEmbed]);
+    startTrackAudio(target);
+  }, [tracks, localCurrentTrack, startTrackAudio]);
 
   const setBackgroundMode = useCallback(
     (mode) => {
@@ -458,18 +531,24 @@ export function MusicProvider({ children }) {
     [startDevotionalLotusPlayback]
   );
 
-  const playEnigmaChildInUs = useCallback(() => {
+  const playEnigmaChildInUs = useCallback(async () => {
     setBackgroundModeState('lantern-lotus');
     localStorage.setItem(STORAGE_BG_KEY, 'lantern-lotus');
     setActivePlaylistId('devotional-lotus');
-    const enigmaPreset =
-      SPOTIFY_EMBED_PRESETS.find((p) => p.id === 'enigma-child-in-us') || SPOTIFY_EMBED_PRESETS[0];
-    pauseLocalAudio();
-    spotifySdk.pause();
-    setSourceMode('spotify-embed');
-    spotifyEmbed.selectEmbed(enigmaPreset);
-    spotifyEmbed.setEmbedDockExpanded(true);
-  }, [pauseLocalAudio, spotifySdk, spotifyEmbed]);
+
+    if (spotifySdk.isAuthenticated && spotifySdk.isPremium && spotifySdk.deviceId) {
+      pauseLocalAudio();
+      youtubeAudio.pause();
+      spotifyEmbed.pauseEmbed();
+      const started = await spotifySdk.playUris(['spotify:track:6bl2cA03RSC3uodBpq66Jt']);
+      if (started) return;
+    }
+
+    const enigmaTrack = tracks.find((t) => t.id === 'lotus-child-in-us') || tracks[0];
+    if (enigmaTrack) {
+      await startTrackAudio(enigmaTrack);
+    }
+  }, [tracks, spotifySdk, pauseLocalAudio, youtubeAudio, spotifyEmbed, startTrackAudio]);
 
   const nextTrack = useCallback(() => {
     if (sourceModeRef.current === 'spotify-sdk') {
@@ -511,6 +590,11 @@ export function MusicProvider({ children }) {
       return;
     }
 
+    if (sourceModeRef.current === 'youtube' && youtubeAudio.ytPosition > 3) {
+      youtubeAudio.seekTo(0);
+      return;
+    }
+
     const audio = audioRef.current;
     if (audio && audio.currentTime > 3) {
       audio.currentTime = 0;
@@ -520,7 +604,7 @@ export function MusicProvider({ children }) {
     if (filteredTracks.length === 0) return;
     const prevIdx = (currentTrackIndex - 1 + filteredTracks.length) % filteredTracks.length;
     playTrack(filteredTracks[prevIdx].id);
-  }, [filteredTracks, currentTrackIndex, playTrack, spotifySdk, spotifyEmbed]);
+  }, [filteredTracks, currentTrackIndex, playTrack, spotifySdk, spotifyEmbed, youtubeAudio]);
 
   const seekTo = useCallback(
     (seconds) => {
@@ -534,13 +618,18 @@ export function MusicProvider({ children }) {
         return;
       }
 
+      if (sourceModeRef.current === 'youtube') {
+        youtubeAudio.seekTo(seconds);
+        return;
+      }
+
       const audio = audioRef.current;
       if (!audio) return;
       const clamped = Math.max(0, Math.min(seconds, audio.duration || 0));
       audio.currentTime = clamped;
       setLocalCurrentTime(clamped);
     },
-    [spotifySdk, spotifyEmbed]
+    [spotifySdk, spotifyEmbed, youtubeAudio]
   );
 
   const setVolumeLevel = useCallback(
@@ -639,6 +728,8 @@ export function MusicProvider({ children }) {
 
       spotifySdk.pause();
       spotifyEmbed.pauseEmbed();
+      youtubeAudio.pause();
+      imported.forEach((item, idx) => savePersistedCustomTrack(item, files[idx]));
       setSourceMode('local');
       setTracks((prev) => [...imported, ...prev]);
       setActivePlaylistId(resolvedTargetPlaylist);
@@ -649,7 +740,12 @@ export function MusicProvider({ children }) {
         setCurrentTrackId(first.id);
         setLocalIsPlaying(true);
         enterZenMode();
-        const audio = audioRef.current;
+        if (sourceModeRef.current === 'youtube') {
+        youtubeAudio.seekTo(seconds);
+        return;
+      }
+
+      const audio = audioRef.current;
         if (audio) {
           setLocalAudioError(null);
           audio.src = first.audioSrc;
@@ -667,6 +763,7 @@ export function MusicProvider({ children }) {
 
   const removeCustomTrack = useCallback(
     (trackId) => {
+      deletePersistedCustomTrack(trackId);
       setTracks((prev) => {
         const target = prev.find((t) => t.id === trackId);
         if (target?.isCustom && target.audioSrc?.startsWith('blob:')) {
@@ -727,35 +824,45 @@ export function MusicProvider({ children }) {
       ? spotifySdk.sdkPlaying
       : sourceMode === 'spotify-embed'
         ? spotifyEmbed.embedPlaying
-        : localIsPlaying;
+        : sourceMode === 'youtube'
+          ? youtubeAudio.ytPlaying
+          : localIsPlaying;
 
   const isBuffering =
     sourceMode === 'spotify-sdk'
       ? spotifySdk.sdkBuffering || spotifySdk.connecting
       : sourceMode === 'spotify-embed'
         ? spotifyEmbed.embedBuffering
-        : localIsBuffering;
+        : sourceMode === 'youtube'
+          ? youtubeAudio.ytBuffering
+          : localIsBuffering;
 
   const currentTime =
     sourceMode === 'spotify-sdk'
       ? spotifySdk.sdkPosition
       : sourceMode === 'spotify-embed'
         ? spotifyEmbed.embedPosition
-        : localCurrentTime;
+        : sourceMode === 'youtube'
+          ? youtubeAudio.ytPosition
+          : localCurrentTime;
 
   const duration =
     sourceMode === 'spotify-sdk'
       ? spotifySdk.sdkDuration
       : sourceMode === 'spotify-embed'
         ? spotifyEmbed.embedDuration
-        : localDuration;
+        : sourceMode === 'youtube'
+          ? youtubeAudio.ytDuration
+          : localDuration;
 
   const audioError =
     sourceMode === 'spotify-sdk'
       ? spotifySdk.sdkError
       : sourceMode === 'spotify-embed'
         ? spotifyEmbed.embedError
-        : localAudioError;
+        : sourceMode === 'youtube'
+          ? youtubeAudio.ytError
+          : localAudioError;
 
   const isShuffle = sourceMode === 'spotify-sdk' ? spotifySdk.sdkShuffle : localShuffle;
   const repeatMode = sourceMode === 'spotify-sdk' ? spotifySdk.sdkRepeatMode : localRepeatMode;
@@ -795,6 +902,7 @@ export function MusicProvider({ children }) {
     switchSourceMode,
     spotifySdk,
     spotifyEmbed,
+    youtubeAudio,
     tracks,
     playlists,
     filteredTracks,

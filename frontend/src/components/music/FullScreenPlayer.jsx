@@ -124,7 +124,14 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
             style={{ backgroundColor: isSpotifySource ? '#1ed760' : isLight ? '#E93632' : '#67d4e4' }}
           />
           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
-            {activePlaylist.name} // {sourceMode === 'spotify-sdk' ? 'SPOTIFY' : sourceMode === 'spotify-embed' ? 'LINK' : 'HQ STUDIO'}
+            {activePlaylist.name} //{' '}
+            {sourceMode === 'spotify-sdk'
+              ? 'SPOTIFY'
+              : sourceMode === 'spotify-embed'
+                ? 'LINK'
+                : sourceMode === 'youtube'
+                  ? 'FULL TRACK'
+                  : 'HQ STUDIO'}
           </span>
         </div>
 
@@ -713,7 +720,6 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
                         type="button"
                         onClick={() => {
                           playEnigmaChildInUs();
-                          setShowConsole(true);
                         }}
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
                           isLight
@@ -722,7 +728,7 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
                         }`}
                       >
                         <Sparkles className="h-3.5 w-3.5 text-[#ff9aaa]" />
-                        <span>Enigma · Child in Us</span>
+                        <span>Play Enigma · Child in Us (Full)</span>
                       </button>
 
                       <label

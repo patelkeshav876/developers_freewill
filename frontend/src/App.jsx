@@ -13,6 +13,7 @@ import RadialNav from './components/layout/RadialNav';
 import Footer from './components/layout/Footer';
 import MiniPlayerDock from './components/music/MiniPlayerDock';
 import SpotifyEmbedHost from './components/music/SpotifyEmbedHost';
+import YoutubeAudioHost from './components/music/YoutubeAudioHost';
 import HomePage from './pages/HomePage';
 
 const MusicPage = lazy(() => import('./pages/MusicPage'));
@@ -95,6 +96,7 @@ function AppShell() {
         <MiniPlayerDock />
       </div>
       <SpotifyEmbedHost />
+      <YoutubeAudioHost />
     </div>
   );
 }

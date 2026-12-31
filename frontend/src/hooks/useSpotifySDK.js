@@ -326,6 +326,32 @@ export function useSpotifySDK({ initialVolume = 0.78, onBecameActive, onAuthComp
     [deviceId]
   );
 
+  const playUris = useCallback(
+    async (uris) => {
+      setSdkError(null);
+      if (!deviceId) {
+        setSdkError('Spotify player device is warming up. Wait a moment and try again.');
+        return false;
+      }
+      onBecameActiveRef.current?.();
+      await ensureActivated();
+      try {
+        setSdkBuffering(true);
+        const token = await getValidSpotifyToken();
+        if (!token) throw new Error('Spotify session expired. Please reconnect.');
+        await transferSpotifyDevice(token, deviceId).catch(() => {});
+        await playSpotifyContext(token, deviceId, { uris });
+        return true;
+      } catch (err) {
+        setSdkError(err.message || 'Unable to start Spotify playback.');
+        return false;
+      } finally {
+        setSdkBuffering(false);
+      }
+    },
+    [deviceId]
+  );
+
   const togglePlay = useCallback(async () => {
     if (!playerRef.current) return;
     await ensureActivated();
@@ -421,6 +447,7 @@ export function useSpotifySDK({ initialVolume = 0.78, onBecameActive, onAuthComp
     disconnectAccount,
     selectPlaylist,
     playTrackInPlaylist,
+    playUris,
     togglePlay,
     pause,
     nextTrack,
