@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: 'Home', to: '/' },
   { label: 'Music', to: '/music' },
   { label: 'Library', to: '/library' },
+  { label: 'Garage', to: '/garage' },
   { label: 'Community', to: '/community' },
   { label: 'Explore', to: '/explore' },
   { label: 'About', to: '/about' },

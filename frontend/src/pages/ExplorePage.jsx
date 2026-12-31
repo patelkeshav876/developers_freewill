@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Filter, Plus, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { Filter, Flag, Plus, RefreshCw, Search, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCommunity } from '../context/CommunityContext';
 import { useTheme } from '../context/ThemeContext';
@@ -113,6 +113,17 @@ export default function ExplorePage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <ThemeSwitchPill compact />
+            <Link
+              to="/garage"
+              className={`inline-flex w-fit items-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition ${
+                isLight
+                  ? 'border-2 border-ink bg-butter font-mono text-xs uppercase tracking-wider text-ink shadow-[4px_4px_0px_#171717] hover:bg-[#ff5a00] hover:text-white'
+                  : 'border border-[#ff5a00]/60 bg-[#ff5a00]/20 text-[#ffb082] hover:bg-[#ff5a00] hover:text-white'
+              }`}
+            >
+              <Flag className="h-4 w-4" />
+              <span>Diecast Wall &amp; Race</span>
+            </Link>
             <Link
               to="/submit"
               className={`inline-flex w-fit items-center gap-2 rounded-full px-6 py-3 text-sm transition ${

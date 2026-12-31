@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import FullScreenPlayer from '../components/music/FullScreenPlayer';
 import RippedPaperBanner from '../components/music/RippedPaperBanner';
 import BotanicalMusicGallery from '../components/music/BotanicalMusicGallery';
+import BotanicalVinylWall12 from '../components/music/BotanicalVinylWall12';
 import EarbudsCollectionSection from '../components/music/EarbudsCollectionSection';
 
 export default function MusicPage() {
@@ -41,6 +42,7 @@ export default function MusicPage() {
           onScrollToEarbuds={scrollToEarbuds}
         />
       </div>
+      <BotanicalVinylWall12 />
       <div ref={earbudsRef}>
         <EarbudsCollectionSection />
       </div>

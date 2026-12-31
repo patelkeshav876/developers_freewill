@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { MUSIC_PLAYLISTS, MUSIC_TRACKS } from '../data/musicConfig';
+import { SPOTIFY_EMBED_PRESETS } from '../data/spotifyPresets';
 import { useSpotifySDK } from '../hooks/useSpotifySDK';
 import { useSpotifyEmbed } from '../hooks/useSpotifyEmbed';
 
@@ -22,8 +23,19 @@ export const BACKGROUND_MODES = [
 export function MusicProvider({ children }) {
   const [tracks, setTracks] = useState(MUSIC_TRACKS);
   const [playlists] = useState(MUSIC_PLAYLISTS);
-  const [activePlaylistId, setActivePlaylistId] = useState('all');
-  const [currentTrackId, setCurrentTrackId] = useState(MUSIC_TRACKS[0]?.id || null);
+  const [activePlaylistId, setActivePlaylistId] = useState(() => {
+    return localStorage.getItem(STORAGE_BG_KEY) === 'lantern-lotus' ? 'devotional-lotus' : 'all';
+  });
+  const [currentTrackId, setCurrentTrackId] = useState(() => {
+    if (localStorage.getItem(STORAGE_BG_KEY) === 'lantern-lotus') {
+      return 'lotus-child-in-us';
+    }
+    return (
+      MUSIC_TRACKS.find((t) => t.id === 'midnight-compile')?.id ||
+      MUSIC_TRACKS[0]?.id ||
+      null
+    );
+  });
 
   // Playback engine: 'local' | 'spotify-sdk' | 'spotify-embed'
   const [sourceMode, setSourceMode] = useState('local');
@@ -49,6 +61,7 @@ export function MusicProvider({ children }) {
   const [backgroundMode, setBackgroundModeState] = useState(() => {
     return localStorage.getItem(STORAGE_BG_KEY) || 'auto';
   });
+  const [selectedPictureDiscId, setSelectedPictureDiscId] = useState(null);
   const [invertedScroll, setInvertedScroll] = useState(() => {
     const saved = localStorage.getItem(STORAGE_INVERT_SCROLL_KEY);
     return saved === null ? true : saved === 'true';
@@ -139,11 +152,6 @@ export function MusicProvider({ children }) {
     },
     [pauseLocalAudio, spotifySdk, spotifyEmbed]
   );
-
-  const setBackgroundMode = useCallback((mode) => {
-    setBackgroundModeState(mode);
-    localStorage.setItem(STORAGE_BG_KEY, mode);
-  }, []);
 
   const toggleInvertedScroll = useCallback(() => {
     setInvertedScroll((prev) => {
@@ -393,6 +401,76 @@ export function MusicProvider({ children }) {
     [localCurrentTrack, tracks, togglePlay, initAnalyser, spotifySdk, spotifyEmbed, enterZenMode]
   );
 
+  const startDevotionalLotusPlayback = useCallback(() => {
+    const devotionalTracks = tracks.filter(
+      (t) => t.playlist === 'devotional-lotus' || t.scene === 'lantern-lotus'
+    );
+    setActivePlaylistId('devotional-lotus');
+    setLocalRepeatMode((prev) => (prev === 'off' ? 'all' : prev));
+
+    if (devotionalTracks.length === 0) return;
+
+    const alreadyInDevotional =
+      localCurrentTrack &&
+      (localCurrentTrack.playlist === 'devotional-lotus' || localCurrentTrack.scene === 'lantern-lotus');
+    const target = alreadyInDevotional ? localCurrentTrack : devotionalTracks[0];
+
+    spotifySdk.pause();
+    spotifyEmbed.pauseEmbed();
+    setSourceMode('local');
+    setCurrentTrackId(target.id);
+    setLocalIsPlaying(true);
+    initAnalyser();
+    if (audioCtxRef.current?.state === 'suspended') {
+      audioCtxRef.current.resume().catch(() => {});
+    }
+
+    const audio = audioRef.current;
+    if (audio) {
+      setLocalAudioError(null);
+      setLocalIsBuffering(true);
+      const targetSrc = new URL(target.audioSrc, window.location.origin).href;
+      if (audio.src !== targetSrc) {
+        audio.src = target.audioSrc;
+        audio.load();
+      }
+      audio
+        .play()
+        .then(() => {
+          setLocalIsPlaying(true);
+          setLocalIsBuffering(false);
+        })
+        .catch(() => {
+          setLocalIsPlaying(false);
+          setLocalIsBuffering(false);
+        });
+    }
+  }, [tracks, localCurrentTrack, initAnalyser, spotifySdk, spotifyEmbed]);
+
+  const setBackgroundMode = useCallback(
+    (mode) => {
+      setBackgroundModeState(mode);
+      localStorage.setItem(STORAGE_BG_KEY, mode);
+      if (mode === 'lantern-lotus') {
+        startDevotionalLotusPlayback();
+      }
+    },
+    [startDevotionalLotusPlayback]
+  );
+
+  const playEnigmaChildInUs = useCallback(() => {
+    setBackgroundModeState('lantern-lotus');
+    localStorage.setItem(STORAGE_BG_KEY, 'lantern-lotus');
+    setActivePlaylistId('devotional-lotus');
+    const enigmaPreset =
+      SPOTIFY_EMBED_PRESETS.find((p) => p.id === 'enigma-child-in-us') || SPOTIFY_EMBED_PRESETS[0];
+    pauseLocalAudio();
+    spotifySdk.pause();
+    setSourceMode('spotify-embed');
+    spotifyEmbed.selectEmbed(enigmaPreset);
+    spotifyEmbed.setEmbedDockExpanded(true);
+  }, [pauseLocalAudio, spotifySdk, spotifyEmbed]);
+
   const nextTrack = useCallback(() => {
     if (sourceModeRef.current === 'spotify-sdk') {
       spotifySdk.nextTrack();
@@ -513,7 +591,7 @@ export function MusicProvider({ children }) {
   );
 
   const addLocalTracks = useCallback(
-    (fileList) => {
+    (fileList, targetPlaylistId) => {
       const files = Array.from(fileList || []).filter(
         (f) =>
           f.type.startsWith('audio/') ||
@@ -521,11 +599,22 @@ export function MusicProvider({ children }) {
       );
       if (files.length === 0) return 0;
 
-      const presets = [
-        { cover: '/covers/midnight-compile.svg', bg: '/backgrounds/midnight-compile.svg', accent: '#67d4e4', scene: 'meadow-blush' },
-        { cover: '/covers/starlight-protocol.svg', bg: '/backgrounds/starlight-protocol.svg', accent: '#9c7cff', scene: 'floating-meadow' },
-        { cover: '/covers/horizon-zero.svg', bg: '/backgrounds/horizon-zero.svg', accent: '#f4a261', scene: 'floating-meadow' },
-      ];
+      const resolvedTargetPlaylist =
+        targetPlaylistId ||
+        (backgroundMode === 'lantern-lotus' || activePlaylistId === 'devotional-lotus'
+          ? 'devotional-lotus'
+          : 'all');
+
+      const presets =
+        resolvedTargetPlaylist === 'devotional-lotus'
+          ? [
+              { cover: '/covers/starlight-protocol.svg', bg: '/backgrounds/starlight-protocol.svg', accent: '#FF9AAA', scene: 'lantern-lotus' },
+            ]
+          : [
+              { cover: '/covers/midnight-compile.svg', bg: '/backgrounds/midnight-compile.svg', accent: '#67d4e4', scene: 'meadow-blush' },
+              { cover: '/covers/starlight-protocol.svg', bg: '/backgrounds/starlight-protocol.svg', accent: '#9c7cff', scene: 'floating-meadow' },
+              { cover: '/covers/horizon-zero.svg', bg: '/backgrounds/horizon-zero.svg', accent: '#f4a261', scene: 'floating-meadow' },
+            ];
 
       const imported = files.map((file, idx) => {
         const objectUrl = URL.createObjectURL(file);
@@ -535,10 +624,10 @@ export function MusicProvider({ children }) {
         return {
           id: `custom-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
           title: cleanTitle || `Custom Track ${idx + 1}`,
-          artist: 'Your Local Audio',
-          album: 'Custom Session',
-          playlist: 'all',
-          mood: 'Local File',
+          artist: resolvedTargetPlaylist === 'devotional-lotus' ? 'Your Devotional Audio' : 'Your Local Audio',
+          album: resolvedTargetPlaylist === 'devotional-lotus' ? 'Lantern Lotus Devotional' : 'Custom Session',
+          playlist: resolvedTargetPlaylist,
+          mood: resolvedTargetPlaylist === 'devotional-lotus' ? 'Devotional MP3' : 'Local File',
           accentColor: preset.accent,
           audioSrc: objectUrl,
           coverImage: preset.cover,
@@ -552,7 +641,7 @@ export function MusicProvider({ children }) {
       spotifyEmbed.pauseEmbed();
       setSourceMode('local');
       setTracks((prev) => [...imported, ...prev]);
-      setActivePlaylistId('all');
+      setActivePlaylistId(resolvedTargetPlaylist);
 
       const first = imported[0];
       if (first) {
@@ -573,7 +662,7 @@ export function MusicProvider({ children }) {
 
       return imported.length;
     },
-    [initAnalyser, spotifySdk, spotifyEmbed, enterZenMode]
+    [initAnalyser, spotifySdk, spotifyEmbed, enterZenMode, backgroundMode, activePlaylistId]
   );
 
   const removeCustomTrack = useCallback(
@@ -724,6 +813,7 @@ export function MusicProvider({ children }) {
     zenMode,
     queueOpen,
     backgroundMode,
+    selectedPictureDiscId,
     invertedScroll,
     analyserRef: sourceMode === 'local' ? analyserRef : { current: null },
     togglePlay,
@@ -741,6 +831,9 @@ export function MusicProvider({ children }) {
     toggleZenMode,
     setQueueOpen,
     setBackgroundMode,
+    setSelectedPictureDiscId,
+    playEnigmaChildInUs,
+    startDevotionalLotusPlayback,
     toggleInvertedScroll,
     addLocalTracks,
     removeCustomTrack,

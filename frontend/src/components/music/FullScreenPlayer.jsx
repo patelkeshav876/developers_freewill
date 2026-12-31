@@ -31,6 +31,7 @@ import {
   SymmetricalWave,
   TornKraftLotusPlayer,
 } from './ThemePlayerSkins';
+import { PICTURE_DISCS_12, PictureDiscArtSvg } from './BotanicalVinylWall12';
 
 /**
  * Dedicated `/music` Turntable Stage inspired by Screenshot 2:
@@ -59,6 +60,7 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
     repeatMode,
     queueOpen,
     backgroundMode,
+    selectedPictureDiscId,
     analyserRef,
     togglePlay,
     nextTrack,
@@ -71,6 +73,8 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
     enterZenMode,
     setQueueOpen,
     setBackgroundMode,
+    playEnigmaChildInUs,
+    addLocalTracks,
   } = useMusic();
 
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
@@ -318,14 +322,31 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
                       }}
                     />
 
-                    {/* Painted Botanical Picture Disc Overlay */}
-                    <BotanicalVinylOverlay
-                      variant={resolvedScene === 'glyph-meadow' ? 'daisy' : 'vine'}
-                      currentTrack={currentTrack}
-                    />
+                    {/* Painted Botanical Picture Disc Overlay (or selected 12-disc Edition) */}
+                    {selectedPictureDiscId ? (
+                      <>
+                        <PictureDiscArtSvg
+                          discId={selectedPictureDiscId}
+                          className="pointer-events-none relative z-20 h-full w-full"
+                        />
+                        <div
+                          className="pointer-events-none absolute z-10 h-[32%] w-[32%] rounded-full border border-white/25 shadow-inner"
+                          style={{
+                            backgroundColor:
+                              PICTURE_DISCS_12.find((d) => d.id === selectedPictureDiscId)
+                                ?.labelColor || '#dfd2b5',
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <BotanicalVinylOverlay
+                        variant={resolvedScene === 'glyph-meadow' ? 'daisy' : 'vine'}
+                        currentTrack={currentTrack}
+                      />
+                    )}
 
-                    {/* Center Album Artwork (hidden behind vintage daisy cream label when glyph-meadow is active) */}
-                    {resolvedScene !== 'glyph-meadow' && (
+                    {/* Center Album Artwork (hidden behind vintage daisy label or 12-disc edition) */}
+                    {resolvedScene !== 'glyph-meadow' && !selectedPictureDiscId && (
                       <div
                         className={`relative z-10 h-[48%] w-[48%] overflow-hidden rounded-full border-2 shadow-[0_0_24px_rgba(0,0,0,0.75)] ${
                           resolvedScene === 'floating-meadow'
@@ -686,6 +707,48 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
                 }`}
               >
                 <div className="flex flex-wrap gap-2">
+                  {resolvedScene === 'lantern-lotus' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playEnigmaChildInUs();
+                          setShowConsole(true);
+                        }}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                          isLight
+                            ? 'border-2 border-ink bg-[#ffd5e1] text-ink hover:bg-butter'
+                            : 'border border-[#ff9aaa]/55 bg-[#ff9aaa]/15 text-[#ffd5e1] hover:bg-[#ff9aaa]/25'
+                        }`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-[#ff9aaa]" />
+                        <span>Enigma · Child in Us</span>
+                      </button>
+
+                      <label
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                          isLight
+                            ? 'border-2 border-ink bg-cream text-ink hover:bg-butter'
+                            : 'border border-white/20 bg-white/[0.06] text-ivory hover:bg-white/15'
+                        }`}
+                      >
+                        <span>+ Devotional MP3</span>
+                        <input
+                          type="file"
+                          multiple
+                          accept="audio/*,.mp3,.wav,.ogg,.m4a"
+                          className="sr-only"
+                          onChange={(e) => {
+                            if (e.target.files?.length) {
+                              addLocalTracks(e.target.files, 'devotional-lotus');
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
@@ -723,7 +786,9 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
                     isLight ? 'font-semibold text-ink/60' : 'text-ivory/55'
                   }`}
                 >
-                  Tap record to spin
+                  {resolvedScene === 'lantern-lotus'
+                    ? 'Devotional Lotus Set Active'
+                    : 'Tap record to spin'}
                 </span>
               </div>
             </div>

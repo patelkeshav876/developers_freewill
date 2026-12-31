@@ -5,6 +5,13 @@
 
 export const SPOTIFY_EMBED_PRESETS = [
   {
+    id: 'enigma-child-in-us',
+    name: 'The Child in Us — Enigma',
+    mood: 'Devotional Lotus Sacred',
+    uri: 'spotify:track:6bl2cA03RSC3uodBpq66Jt',
+    url: 'https://open.spotify.com/track/6bl2cA03RSC3uodBpq66Jt',
+  },
+  {
     id: 'lofi-beats',
     name: 'Lofi Coding Beats',
     mood: 'Late-Night Focus',

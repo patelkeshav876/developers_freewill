@@ -17,6 +17,7 @@ import HomePage from './pages/HomePage';
 
 const MusicPage = lazy(() => import('./pages/MusicPage'));
 const LibraryPage = lazy(() => import('./pages/LibraryPage'));
+const GaragePage = lazy(() => import('./pages/GaragePage'));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
 const ExplorePage = lazy(() => import('./pages/ExplorePage'));
 const SubmitProjectPage = lazy(() => import('./pages/SubmitProjectPage'));
@@ -77,6 +78,7 @@ function AppShell() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/music" element={<MusicPage />} />
                 <Route path="/library" element={<LibraryPage />} />
+                <Route path="/garage" element={<GaragePage />} />
                 <Route path="/community" element={<CommunityPage />} />
                 <Route path="/explore" element={<ExplorePage />} />
                 <Route path="/submit" element={<SubmitProjectPage />} />
