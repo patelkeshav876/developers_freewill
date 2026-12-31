@@ -69,6 +69,26 @@ export default function MiniPlayerDock() {
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   const effectiveVolume = isMuted ? 0 : volume;
   const isSpotifySource = sourceMode === 'spotify-sdk' || sourceMode === 'spotify-embed';
+  const resolvedScene = backgroundMode === 'auto' ? currentTrack?.scene || 'meadow-blush' : backgroundMode;
+
+  const sceneDockClass =
+    resolvedScene === 'lantern-lotus'
+      ? isLight
+        ? 'border-[#181512] bg-[#d7c3ae] text-[#181512]'
+        : 'border-[#e49ab2]/45 bg-[#201916] shadow-[0_14px_34px_rgba(228,154,178,0.22)]'
+      : resolvedScene === 'meadow-blush' || resolvedScene === 'butterfly-drift'
+        ? isLight
+          ? 'border-[#171717] bg-[#f1e5ca] text-[#171717]'
+          : 'border-[#e9582e]/45 bg-[#1b1817] shadow-[0_14px_34px_rgba(233,88,46,0.22)]'
+        : resolvedScene === 'artwork'
+          ? isLight
+            ? 'border-[#171717] bg-[#d7bfa9] text-[#171717]'
+            : 'border-[#b99272]/45 bg-[#231b15]'
+          : resolvedScene === 'floating-meadow' || resolvedScene === 'glyph-meadow'
+            ? isLight
+              ? 'border-[#171717] bg-[#dce5cf] text-[#171717]'
+              : 'border-[#7eb964]/40 bg-[#121914]'
+            : '';
 
   const cycleScene = () => {
     const idx = BACKGROUND_MODES.findIndex((m) => m.id === backgroundMode);
@@ -163,7 +183,9 @@ export default function MiniPlayerDock() {
               transition={{ type: 'spring', stiffness: 280, damping: 28 }}
               className="pointer-events-auto w-full max-w-[540px] cursor-grab touch-none active:cursor-grabbing"
             >
-              <div className="relative rounded-full solid-pill px-2.5 py-1.5 shadow-2xl sm:px-3.5 sm:py-2">
+              <div
+                className={`relative rounded-full solid-pill px-2.5 py-1.5 shadow-2xl transition-colors duration-300 sm:px-3.5 sm:py-2 ${sceneDockClass}`}
+              >
                 {/* Compact Scrubbable Progress Rail */}
                 <div
                   onPointerDownCapture={stopDragPropagation}

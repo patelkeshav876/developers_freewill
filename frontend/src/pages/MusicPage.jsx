@@ -1,13 +1,24 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import FullScreenPlayer from '../components/music/FullScreenPlayer';
+import RippedPaperBanner from '../components/music/RippedPaperBanner';
+import BotanicalMusicGallery from '../components/music/BotanicalMusicGallery';
 import EarbudsCollectionSection from '../components/music/EarbudsCollectionSection';
 
 export default function MusicPage() {
+  const galleryRef = useRef(null);
   const earbudsRef = useRef(null);
+
+  const scrollToGallery = () => {
+    galleryRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const scrollToEarbuds = () => {
     earbudsRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -18,7 +29,18 @@ export default function MusicPage() {
       transition={{ duration: 0.45 }}
       className="relative z-10 min-h-screen"
     >
-      <FullScreenPlayer onScrollToEarbuds={scrollToEarbuds} />
+      <FullScreenPlayer onScrollToEarbuds={scrollToGallery} />
+      <RippedPaperBanner
+        title="Botanical & Analog Sound Gallery"
+        subtitle="All 7 Custom Players · Live Synced To Audio Engine"
+        onAction={scrollToGallery}
+      />
+      <div ref={galleryRef}>
+        <BotanicalMusicGallery
+          onScrollToTop={scrollToTop}
+          onScrollToEarbuds={scrollToEarbuds}
+        />
+      </div>
       <div ref={earbudsRef}>
         <EarbudsCollectionSection />
       </div>

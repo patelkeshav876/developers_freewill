@@ -289,6 +289,26 @@ html.light .glass-pill {
     radial-gradient(circle at 25% 20%, rgba(124, 144, 102, 0.25), transparent 60%);
 }
 
+/* Warm kraft note & deep crimson paper textures for themed player skins */
+.kraft-paper-texture {
+  background-color: #d7c3ae;
+  background-image:
+    radial-gradient(rgba(96, 68, 42, 0.09) 1px, transparent 0),
+    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 0),
+    linear-gradient(160deg, rgba(255, 248, 238, 0.28) 0%, rgba(181, 152, 122, 0.18) 100%);
+  background-size: 16px 16px, 23px 23px, 100% 100%;
+  background-position: 0 0, 8px 11px, 0 0;
+}
+
+.crimson-paper-texture {
+  background-color: #711919;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.16) 1px, transparent 0),
+    linear-gradient(180deg, rgba(135, 32, 32, 0.35) 0%, rgba(74, 13, 13, 0.45) 100%);
+  background-size: 18px 18px, 27px 27px, 100% 100%;
+}
+
 /* Range slider styling for player progress & volume */
 input[type='range'].freewill-slider {
   -webkit-appearance: none;

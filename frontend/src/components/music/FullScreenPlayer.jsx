@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronDown,
@@ -24,62 +24,13 @@ import { BACKGROUND_MODES, useMusic } from '../../context/MusicContext';
 import { useTheme } from '../../context/ThemeContext';
 import { formatTime } from '../../music/timeFormat';
 import SpotifyConsole from './SpotifyConsole';
-
-const SYMMETRIC_BAR_WEIGHTS = [0.28, 0.45, 0.68, 0.42, 0.92, 0.58, 1.0, 0.62, 0.88, 0.44, 0.7, 0.46, 0.28];
-
-function SymmetricalWave({ analyserRef, isPlaying, isLight }) {
-  const [levels, setLevels] = useState(SYMMETRIC_BAR_WEIGHTS);
-
-  useEffect(() => {
-    if (!isPlaying) {
-      setLevels(SYMMETRIC_BAR_WEIGHTS);
-      return undefined;
-    }
-
-    let rafId;
-    let phase = 0;
-    const data = analyserRef?.current ? new Uint8Array(analyserRef.current.frequencyBinCount) : null;
-
-    const tick = () => {
-      phase += 0.085;
-      const analyser = analyserRef?.current;
-      if (analyser && data) {
-        analyser.getByteFrequencyData(data);
-        const next = SYMMETRIC_BAR_WEIGHTS.map((base, idx) => {
-          const bin = Math.min(data.length - 1, idx * 2 + 2);
-          const v = data[bin] / 255;
-          return Math.max(0.22, Math.min(1, base * 0.45 + v * 0.85));
-        });
-        setLevels(next);
-      } else {
-        const next = SYMMETRIC_BAR_WEIGHTS.map((base, idx) =>
-          Math.max(0.22, Math.min(1, base * (0.65 + 0.35 * Math.sin(phase + idx * 0.7))))
-        );
-        setLevels(next);
-      }
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [analyserRef, isPlaying]);
-
-  return (
-    <div className="flex h-12 items-center justify-center gap-1.5" aria-hidden="true">
-      {levels.map((lvl, idx) => (
-        <span
-          key={idx}
-          className={`w-[3px] rounded-full transition-[height] duration-100 ${
-            isLight ? 'bg-ink/75' : 'bg-white/85'
-          }`}
-          style={{ height: `${Math.round(8 + lvl * 30)}px` }}
-        />
-      ))}
-    </div>
-  );
-}
+import {
+  BloomingCassettePlayer,
+  BotanicalVinylOverlay,
+  PressedFlowerTaupePlayer,
+  SymmetricalWave,
+  TornKraftLotusPlayer,
+} from './ThemePlayerSkins';
 
 /**
  * Dedicated `/music` Turntable Stage inspired by Screenshot 2:
@@ -125,6 +76,16 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   const effectiveVolume = isMuted ? 0 : volume;
   const isSpotifySource = sourceMode === 'spotify-sdk' || sourceMode === 'spotify-embed';
+  const resolvedScene = backgroundMode === 'auto' ? currentTrack?.scene || 'meadow-blush' : backgroundMode;
+
+  const skinLabelMap = {
+    'lantern-lotus': 'Kraft Lotus Note',
+    'meadow-blush': 'Wildflower Cassette',
+    'butterfly-drift': 'Wildflower Cassette',
+    'floating-meadow': 'Vine Picture Disc',
+    'glyph-meadow': 'Daisy Record Disc',
+    artwork: 'Pressed Flower Studio',
+  };
 
   const cycleBackgroundMode = () => {
     const idx = BACKGROUND_MODES.findIndex((m) => m.id === backgroundMode);
@@ -170,9 +131,12 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
             className={`solid-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
               isLight ? 'font-bold text-ink' : 'text-white hover:border-white/35'
             }`}
+            title={`Active deck style: ${skinLabelMap[resolvedScene] || 'Brushed Vinyl'}`}
           >
             <Sparkles className={`h-3.5 w-3.5 ${isLight ? 'text-cobalt' : 'text-ivory'}`} />
-            <span>Scene: {activeBgLabel}</span>
+            <span>
+              {activeBgLabel} · {skinLabelMap[resolvedScene] || 'Vinyl Deck'}
+            </span>
           </button>
 
           <button
@@ -207,181 +171,269 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
         </div>
       </div>
 
-      {/* Main Brushed Metal Turntable Deck Stage (Screenshot 2 Layout) */}
+      {/* Quick Scene & Botanical Deck Switcher Pills */}
+      <div className="mx-auto mt-3 flex w-full max-w-6xl flex-wrap items-center gap-1.5 pointer-events-auto">
+        {BACKGROUND_MODES.map((mode) => {
+          const active = backgroundMode === mode.id;
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => setBackgroundMode(mode.id)}
+              className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                active
+                  ? isLight
+                    ? 'border-2 border-ink bg-cherry text-offwhite shadow-[2px_2px_0px_#171717]'
+                    : 'border border-white/50 bg-white text-[#11131a]'
+                  : isLight
+                    ? 'border border-ink/25 bg-offwhite/85 text-ink/80 hover:bg-butter'
+                    : 'border border-white/15 bg-black/40 text-ivory/75 hover:border-white/35 hover:text-white'
+              }`}
+            >
+              {mode.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Theme-Matched Deck Stage */}
       <div className="mx-auto my-auto w-full max-w-6xl py-5">
         <div
           className={`grid items-center gap-8 ${
             showConsole ? 'lg:grid-cols-[1.15fr_0.85fr]' : 'lg:grid-cols-12'
           }`}
         >
-          {/* LEFT / CENTER: Giant Square Brushed-Aluminum Turntable Console */}
+          {/* LEFT / CENTER: Theme-Matched Interactive Instrument */}
           <motion.div
+            key={resolvedScene}
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className={`pointer-events-auto flex flex-col items-center ${
               showConsole ? '' : 'lg:col-span-6 lg:items-end'
             }`}
           >
-            {/* Square Brushed Metal Turntable Plinth */}
-            <div
-              className={`relative flex aspect-square w-full max-w-[380px] items-center justify-center rounded-[2.2rem] p-5 sm:max-w-[420px] ${
-                isLight
-                  ? 'border-[3px] border-ink bg-[linear-gradient(145deg,#e4e6ea_0%,#cfd2d8_55%,#bdc1c9_100%)] shadow-[10px_10px_0px_#171717]'
-                  : 'border border-white/20 bg-[linear-gradient(145deg,#252831_0%,#161920_55%,#0f1116_100%)] shadow-[0_32px_90px_rgba(0,0,0,0.8)]'
-              }`}
-            >
-              {/* Subtle Etched Metallic Grain Sheen */}
-              <div
-                className="pointer-events-none absolute inset-0 rounded-[2.2rem] opacity-25"
-                style={{
-                  backgroundImage:
-                    'repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 1px, transparent 1px, transparent 3px)',
-                }}
+            {resolvedScene === 'lantern-lotus' ? (
+              <TornKraftLotusPlayer
+                currentTrack={currentTrack}
+                isPlaying={isPlaying}
+                isBuffering={isBuffering}
+                currentTime={currentTime}
+                duration={duration}
+                isShuffle={isShuffle}
+                repeatMode={repeatMode}
+                likedTrack={likedTrack}
+                onToggleLike={() => setLikedTrack((prev) => !prev)}
+                onTogglePlay={togglePlay}
+                onPrev={prevTrack}
+                onNext={nextTrack}
+                onSeek={seekTo}
+                onToggleShuffle={toggleShuffle}
+                onCycleRepeat={cycleRepeat}
+                onOpenQueue={() => setShowConsole((prev) => !prev)}
               />
-
-              {/* Top-Left Etched FreeWill Crest */}
+            ) : resolvedScene === 'meadow-blush' || resolvedScene === 'butterfly-drift' ? (
+              <BloomingCassettePlayer
+                currentTrack={currentTrack}
+                isPlaying={isPlaying}
+                isBuffering={isBuffering}
+                currentTime={currentTime}
+                duration={duration}
+                onTogglePlay={togglePlay}
+                onPrev={prevTrack}
+                onNext={nextTrack}
+                onSeek={seekTo}
+              />
+            ) : resolvedScene === 'artwork' ? (
+              <PressedFlowerTaupePlayer
+                currentTrack={currentTrack}
+                isPlaying={isPlaying}
+                isBuffering={isBuffering}
+                currentTime={currentTime}
+                duration={duration}
+                isShuffle={isShuffle}
+                repeatMode={repeatMode}
+                onTogglePlay={togglePlay}
+                onPrev={prevTrack}
+                onNext={nextTrack}
+                onSeek={seekTo}
+                onToggleShuffle={toggleShuffle}
+                onCycleRepeat={cycleRepeat}
+                SymmetricalWaveComponent={SymmetricalWave}
+                analyserRef={analyserRef}
+              />
+            ) : (
+              /* Brushed Metal Turntable Deck with Vine (`floating-meadow`) or Daisy (`glyph-meadow`) Picture Disc */
               <div
-                className={`pointer-events-none absolute left-5 top-5 flex h-7 w-7 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${
-                  isLight ? 'border-black/25 text-black/45' : 'border-white/20 text-white/45'
+                className={`relative flex aspect-square w-full max-w-[380px] items-center justify-center rounded-[2.2rem] p-5 sm:max-w-[420px] ${
+                  isLight
+                    ? 'border-[3px] border-ink bg-[linear-gradient(145deg,#e4e6ea_0%,#cfd2d8_55%,#bdc1c9_100%)] shadow-[10px_10px_0px_#171717]'
+                    : 'border border-white/20 bg-[linear-gradient(145deg,#252831_0%,#161920_55%,#0f1116_100%)] shadow-[0_32px_90px_rgba(0,0,0,0.8)]'
                 }`}
               >
-                FW
-              </div>
-
-              {/* LARGE Rotating Vinyl Circle + Fitted Inner Album Artwork */}
-              <button
-                type="button"
-                onClick={togglePlay}
-                aria-label={isPlaying ? 'Pause record' : 'Spin record'}
-                className="group relative flex h-[86%] w-[86%] items-center justify-center rounded-full bg-[#0c0d10] shadow-[inset_0_4px_14px_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.55)] ring-4 ring-black/20 focus:outline-none"
-              >
-                {/* Rotating Assembly: Grooves + Fitted Center Artwork */}
+                {/* Subtle Etched Metallic Grain Sheen */}
                 <div
-                  className="animate-vinyl-slow relative flex h-full w-full items-center justify-center rounded-full"
-                  style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}
-                >
-                  {/* Concentric Vinyl Grooves */}
-                  <div
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      background:
-                        'repeating-radial-gradient(circle at center, #0d0e11 0px, #0d0e11 3px, #1d2026 4px, #0b0c0f 6px)',
-                    }}
-                  />
-                  {/* Diagonal Vinyl Specular Light Cones */}
-                  <div
-                    className="pointer-events-none absolute inset-0 rounded-full opacity-35"
-                    style={{
-                      background:
-                        'conic-gradient(from 35deg, transparent 0deg, rgba(255,255,255,0.35) 28deg, transparent 62deg, transparent 180deg, rgba(255,255,255,0.28) 210deg, transparent 245deg)',
-                    }}
-                  />
+                  className="pointer-events-none absolute inset-0 rounded-[2.2rem] opacity-25"
+                  style={{
+                    backgroundImage:
+                      'repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 1px, transparent 1px, transparent 3px)',
+                  }}
+                />
 
-                  {/* Large Fitted Inner Circular Artwork */}
-                  <div className="relative z-10 h-[58%] w-[58%] overflow-hidden rounded-full border-2 border-black/80 bg-[#14161a] shadow-[0_0_24px_rgba(0,0,0,0.75)]">
-                    <img
-                      src={currentTrack?.coverImage}
-                      alt={`${currentTrack?.title} vinyl label`}
-                      className="h-full w-full object-cover"
+                {/* Top-Left Etched FreeWill Crest */}
+                <div
+                  className={`pointer-events-none absolute left-5 top-5 flex h-7 w-7 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${
+                    isLight ? 'border-black/25 text-black/45' : 'border-white/20 text-white/45'
+                  }`}
+                >
+                  FW
+                </div>
+
+                {/* LARGE Rotating Vinyl Circle + Botanical Picture-Disc Art */}
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  aria-label={isPlaying ? 'Pause record' : 'Spin record'}
+                  className="group relative flex h-[86%] w-[86%] items-center justify-center rounded-full bg-[#0c0d10] shadow-[inset_0_4px_14px_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.55)] ring-4 ring-black/20 focus:outline-none"
+                >
+                  {/* Rotating Assembly: Grooves + Botanical Overlay + Center Artwork */}
+                  <div
+                    className="animate-vinyl-slow relative flex h-full w-full items-center justify-center rounded-full"
+                    style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}
+                  >
+                    {/* Concentric Vinyl Grooves */}
+                    <div
+                      className="absolute inset-0 rounded-full"
+                      style={{
+                        background:
+                          'repeating-radial-gradient(circle at center, #0d0e11 0px, #0d0e11 3px, #1d2026 4px, #0b0c0f 6px)',
+                      }}
+                    />
+                    {/* Diagonal Vinyl Specular Light Cones */}
+                    <div
+                      className="pointer-events-none absolute inset-0 rounded-full opacity-35"
+                      style={{
+                        background:
+                          'conic-gradient(from 35deg, transparent 0deg, rgba(255,255,255,0.35) 28deg, transparent 62deg, transparent 180deg, rgba(255,255,255,0.28) 210deg, transparent 245deg)',
+                      }}
+                    />
+
+                    {/* Painted Botanical Picture Disc Overlay */}
+                    <BotanicalVinylOverlay
+                      variant={resolvedScene === 'glyph-meadow' ? 'daisy' : 'vine'}
+                      currentTrack={currentTrack}
+                    />
+
+                    {/* Center Album Artwork (hidden behind vintage daisy cream label when glyph-meadow is active) */}
+                    {resolvedScene !== 'glyph-meadow' && (
+                      <div
+                        className={`relative z-10 h-[48%] w-[48%] overflow-hidden rounded-full border-2 shadow-[0_0_24px_rgba(0,0,0,0.75)] ${
+                          resolvedScene === 'floating-meadow'
+                            ? 'border-[#6da149] ring-4 ring-[#2e4c21]/70'
+                            : 'border-black/80 bg-[#14161a]'
+                        }`}
+                      >
+                        <img
+                          src={currentTrack?.coverImage}
+                          alt={`${currentTrack?.title} vinyl label`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+
+                    {/* Brushed Center Spindle Pin */}
+                    <div className="absolute z-30 h-4 w-4 rounded-full border border-black/60 bg-[radial-gradient(circle_at_35%_35%,#ffffff,#8f949e)] shadow" />
+                  </div>
+                </button>
+
+                {/* Articulating Tonearm Assembly (Top-Right Gimbal -> Drops onto Vinyl on Play) */}
+                <div
+                  className="pointer-events-none absolute right-4 top-4 z-30 h-56 w-20 sm:h-64"
+                  aria-hidden="true"
+                >
+                  {/* Pivot Base Socket */}
+                  <div
+                    className={`absolute right-2 top-2 flex h-12 w-12 items-center justify-center rounded-full border shadow-lg ${
+                      isLight
+                        ? 'border-black/25 bg-[radial-gradient(circle,#26282e,#0f1014)]'
+                        : 'border-white/20 bg-[radial-gradient(circle,#363a44,#101218)]'
+                    }`}
+                  >
+                    <div className="h-6 w-6 rounded-full bg-[linear-gradient(135deg,#e5e7eb,#6b7280)] shadow-inner" />
+                  </div>
+
+                  {/* Pivoting Metallic Arm + Headshell Stylus */}
+                  <div
+                    className="absolute right-[30px] top-[28px] origin-top transition-transform duration-700 ease-out"
+                    style={{
+                      transform: isPlaying ? 'rotate(24deg)' : 'rotate(-6deg)',
+                    }}
+                  >
+                    <div className="mx-auto -mt-5 h-5 w-4 rounded-sm border border-black/35 bg-[linear-gradient(90deg,#9ca3af,#f3f4f6,#6b7280)] shadow" />
+                    <div className="mx-auto h-40 w-[4px] rounded-full bg-[linear-gradient(90deg,#9ca3af,#ffffff,#6b7280)] shadow-[2px_4px_8px_rgba(0,0,0,0.45)] sm:h-48" />
+                    <div className="mx-auto -mt-1 flex h-6 w-3.5 rotate-[14deg] flex-col items-center justify-end rounded-sm border border-black/40 bg-[#1a1c22] pb-1 shadow-md">
+                      <span className="h-1 w-1 rounded-full bg-white" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom-Left Hardware On/Off Toggle Lever */}
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  title={isPlaying ? 'Switch Turntable OFF' : 'Switch Turntable ON'}
+                  aria-label="Toggle turntable power"
+                  className="absolute bottom-4 left-5 z-20 flex flex-col items-center gap-1"
+                >
+                  <div
+                    className={`flex h-9 w-5 flex-col items-center justify-between rounded-full border p-0.5 shadow-inner ${
+                      isLight ? 'border-black/30 bg-black/15' : 'border-white/20 bg-black/50'
+                    }`}
+                  >
+                    <span
+                      className={`h-4 w-3.5 rounded-full transition-transform duration-300 ${
+                        isPlaying ? 'translate-y-3.5 bg-[#1ed760]' : 'translate-y-0 bg-[#18191f]'
+                      }`}
                     />
                   </div>
+                  <span
+                    className={`font-mono text-[8px] font-bold uppercase tracking-wider ${
+                      isLight ? 'text-black/60' : 'text-white/55'
+                    }`}
+                  >
+                    {isPlaying ? 'ON' : 'OFF'}
+                  </span>
+                </button>
 
-                  {/* Brushed Center Spindle Pin */}
-                  <div className="absolute z-20 h-4 w-4 rounded-full border border-black/60 bg-[radial-gradient(circle_at_35%_35%,#ffffff,#8f949e)] shadow" />
-                </div>
-              </button>
-
-              {/* Articulating Tonearm Assembly (Top-Right Gimbal -> Drops onto Vinyl on Play) */}
-              <div
-                className="pointer-events-none absolute right-4 top-4 z-30 h-56 w-20 sm:h-64"
-                aria-hidden="true"
-              >
-                {/* Pivot Base Socket */}
-                <div
-                  className={`absolute right-2 top-2 flex h-12 w-12 items-center justify-center rounded-full border shadow-lg ${
-                    isLight
-                      ? 'border-black/25 bg-[radial-gradient(circle,#26282e,#0f1014)]'
-                      : 'border-white/20 bg-[radial-gradient(circle,#363a44,#101218)]'
-                  }`}
+                {/* Bottom-Right Pitch / Mute Hardware Slider */}
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  title={isMuted ? 'Unmute audio' : 'Mute audio'}
+                  aria-label="Toggle sound mute"
+                  className="absolute bottom-4 right-5 z-20 flex flex-col items-center gap-1"
                 >
-                  <div className="h-6 w-6 rounded-full bg-[linear-gradient(135deg,#e5e7eb,#6b7280)] shadow-inner" />
-                </div>
-
-                {/* Pivoting Metallic Arm + Headshell Stylus */}
-                <div
-                  className="absolute right-[30px] top-[28px] origin-top transition-transform duration-700 ease-out"
-                  style={{
-                    transform: isPlaying ? 'rotate(24deg)' : 'rotate(-6deg)',
-                  }}
-                >
-                  {/* Counterweight cylinder behind pivot */}
-                  <div className="mx-auto -mt-5 h-5 w-4 rounded-sm border border-black/35 bg-[linear-gradient(90deg,#9ca3af,#f3f4f6,#6b7280)] shadow" />
-                  {/* Arm rod */}
-                  <div className="mx-auto h-40 w-[4px] rounded-full bg-[linear-gradient(90deg,#9ca3af,#ffffff,#6b7280)] shadow-[2px_4px_8px_rgba(0,0,0,0.45)] sm:h-48" />
-                  {/* Cartridge Headshell */}
-                  <div className="mx-auto -mt-1 flex h-6 w-3.5 rotate-[14deg] flex-col items-center justify-end rounded-sm border border-black/40 bg-[#1a1c22] pb-1 shadow-md">
-                    <span className="h-1 w-1 rounded-full bg-white" />
+                  <div
+                    className={`flex h-9 w-5 flex-col items-center justify-center rounded-md border p-0.5 shadow-inner ${
+                      isLight ? 'border-black/25 bg-black/15' : 'border-white/20 bg-black/50'
+                    }`}
+                  >
+                    <span
+                      className={`h-3.5 w-3.5 rounded-sm transition-transform ${
+                        isMuted ? 'translate-y-2 bg-cherry' : '-translate-y-2 bg-[#18191f]'
+                      }`}
+                    />
                   </div>
-                </div>
+                  <span
+                    className={`font-mono text-[8px] font-bold uppercase ${
+                      isLight ? 'text-black/60' : 'text-white/55'
+                    }`}
+                  >
+                    {isMuted ? 'MUTE' : 'HI-FI'}
+                  </span>
+                </button>
               </div>
-
-              {/* Bottom-Left Hardware On/Off Toggle Lever */}
-              <button
-                type="button"
-                onClick={togglePlay}
-                title={isPlaying ? 'Switch Turntable OFF' : 'Switch Turntable ON'}
-                aria-label="Toggle turntable power"
-                className="absolute bottom-4 left-5 z-20 flex flex-col items-center gap-1"
-              >
-                <div
-                  className={`flex h-9 w-5 flex-col items-center justify-between rounded-full border p-0.5 shadow-inner ${
-                    isLight ? 'border-black/30 bg-black/15' : 'border-white/20 bg-black/50'
-                  }`}
-                >
-                  <span
-                    className={`h-4 w-3.5 rounded-full transition-transform duration-300 ${
-                      isPlaying ? 'translate-y-3.5 bg-[#1ed760]' : 'translate-y-0 bg-[#18191f]'
-                    }`}
-                  />
-                </div>
-                <span
-                  className={`font-mono text-[8px] font-bold uppercase tracking-wider ${
-                    isLight ? 'text-black/60' : 'text-white/55'
-                  }`}
-                >
-                  {isPlaying ? 'ON' : 'OFF'}
-                </span>
-              </button>
-
-              {/* Bottom-Right Pitch / Mute Hardware Slider */}
-              <button
-                type="button"
-                onClick={toggleMute}
-                title={isMuted ? 'Unmute audio' : 'Mute audio'}
-                aria-label="Toggle sound mute"
-                className="absolute bottom-4 right-5 z-20 flex flex-col items-center gap-1"
-              >
-                <div
-                  className={`flex h-9 w-5 flex-col items-center justify-center rounded-md border p-0.5 shadow-inner ${
-                    isLight ? 'border-black/25 bg-black/15' : 'border-white/20 bg-black/50'
-                  }`}
-                >
-                  <span
-                    className={`h-3.5 w-3.5 rounded-sm transition-transform ${
-                      isMuted ? 'translate-y-2 bg-cherry' : '-translate-y-2 bg-[#18191f]'
-                    }`}
-                  />
-                </div>
-                <span
-                  className={`font-mono text-[8px] font-bold uppercase ${
-                    isLight ? 'text-black/60' : 'text-white/55'
-                  }`}
-                >
-                  {isMuted ? 'MUTE' : 'HI-FI'}
-                </span>
-              </button>
-            </div>
+            )}
           </motion.div>
 
           {/* RIGHT COLUMN: Clean Metadata, HQ Badges, Controls & Toggleable Console */}
@@ -694,7 +746,7 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
         </div>
       </div>
 
-      {/* Bottom Cue to 3D Earbuds Collection */}
+      {/* Bottom Cue to Botanical Gallery & 3D Earbuds Collection */}
       <div className="mx-auto flex w-full max-w-6xl items-center justify-center">
         <button
           type="button"
@@ -706,7 +758,7 @@ export default function FullScreenPlayer({ onScrollToEarbuds }) {
           }`}
         >
           <Headphones className="h-3.5 w-3.5" />
-          <span>Explore 3D Earbuds Playlists</span>
+          <span>View All Botanical Players &amp; 3D Cases</span>
           <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
         </button>
       </div>
